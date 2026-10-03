@@ -1,0 +1,327 @@
+class CfgPatches
+{
+	class DNBT_Spawn
+	{
+		author="DNBT";
+		name="DNBT_Spawn";
+		units[]={
+			"DNBT_AssetCompiler_Module",
+			"DNBT_SpawnForces_Module",
+			"DNBT_RespawnForces_Module"
+		};
+		requiredVersion=1.0;
+		requiredAddons[]={"A3_Modules_F"};
+	};
+};
+
+class CfgFactionClasses
+{
+	class NO_CATEGORY;
+	class DNBT_Spawn_MODULES: NO_CATEGORY
+	{
+		displayName="DNBT Spawn";
+	};
+};
+
+class CfgVehicles
+{
+	class Module_F;
+	
+	// ==========================================
+	// 1. ASSET COMPILER MODULE
+	// ==========================================
+	class DNBT_AssetCompiler_Module: Module_F
+	{
+		scope=2;
+		displayName="Asset Compiler";
+		author="DNBT";
+		category="DNBT_Spawn_MODULES";
+		function="DNBT_fnc_AssetCompiler";
+		functionPriority=2;
+		isGlobal=0;
+		isTriggerActivated=1;
+		isDisposable=1;
+
+		class Attributes
+		{
+			class ArrVar_Attribute
+			{
+				property="DNBT_AssetCompiler_Module_ArrVar";
+				control="Edit";
+				displayName="Array Variable";
+				tooltip="Assets pool will be stored under this variable if desired. Does not work for Air Reinforcements.";
+				typeName="STRING";
+				expression="_this setVariable ['_ArrVar', _value];";
+				defaultValue="''";
+			};
+		};
+
+		class ModuleDescription
+		{
+			description="Compiles an assets pool based on synchronized units and groups of units.";
+			sync[]={};
+		};
+	};
+
+	// ==========================================
+	// 2. SPAWN FORCES MODULE
+	// ==========================================
+	class DNBT_SpawnForces_Module: Module_F
+	{
+		scope=2;
+		displayName="Spawn Forces";
+		author="DNBT";
+		category="DNBT_Spawn_MODULES";
+		function="DNBT_fnc_reinf";
+		functionPriority=3;
+		isGlobal=0;
+		isTriggerActivated=1;
+		isDisposable=1;
+
+		class Attributes
+		{
+			class Side_Attribute
+			{
+				property="DNBT_SpawnForces_Module_side";
+				control="Combo";
+				displayName="Side";
+				typeName="STRING";
+				defaultValue="'west'";
+				expression="_this setVariable ['_side', _value];";
+				class values
+				{
+					class west { name="BLUFOR"; value="west"; default=1; };
+					class east { name="OPFOR"; value="east"; };
+					class resistance { name="INDEPENDENT"; value="resistance"; };
+					class civilian { name="CIVILIAN"; value="civilian"; };
+				};
+			};
+			class SpawnAllMode_Attribute
+			{
+				property="DNBT_SpawnForces_Module_spawnAll";
+				control="Checkbox";
+				displayName="Spawn Entire Pool";
+				tooltip="If checked, ignores random selection and deploys every single group in the array pool.";
+				typeName="NUMBER";
+				defaultValue="true";
+				expression="_this setVariable ['_spawnAll', _value];";
+			};
+			class MaxSpot_Attribute
+			{
+				property="DNBT_SpawnForces_Module_maxSpot";
+				control="Checkbox";
+				displayName="Maximise Spotting Capabilities";
+				tooltip="If checked, sets all spawned units to maximum spotting distance and minimum spotting reaction times.";
+				typeName="NUMBER";
+				defaultValue="true";
+				expression="_this setVariable ['_maxSpot', _value];";
+			};
+			class SpawnsAtOnce_Attribute
+			{
+				property="DNBT_SpawnForces_Module_rStrgt";
+				control="Edit";
+				displayName="Spawns At Once / Waves";
+				typeName="NUMBER";
+				defaultValue="1";
+				expression="_this setVariable ['_rStrgt', _value];";
+			};
+			class SpawnRadius_Attribute
+			{
+				property="DNBT_SpawnForces_Module_SpawnRadius";
+				control="Edit";
+				displayName="Spawn Radius";
+				typeName="NUMBER";
+				defaultValue="300";
+				expression="_this setVariable ['_SpawnRadius', _value];";
+			};
+			class CustomPool_Attribute
+			{
+				property="DNBT_SpawnForces_Module_Pool";
+				control="Edit";
+				displayName="Custom Pool";
+				typeName="STRING";
+				defaultValue="'[]'";
+				expression="_this setVariable ['_Pool', _value];";
+			};
+			class PlayerRange_Attribute
+			{
+				property="DNBT_SpawnForces_Module_playerRange";
+				control="Edit";
+				displayName="Player Disable Range";
+				typeName="NUMBER";
+				defaultValue="0";
+				expression="_this setVariable ['_playerRange', _value];";
+			};
+			class ExtraArgs_Attribute
+			{
+				property="DNBT_SpawnForces_Module_ExtraArgs";
+				control="Edit";
+				displayName="Arguments";
+				typeName="STRING";
+				defaultValue="''";
+				expression="_this setVariable ['_ExtraArgs', _value];";
+			};
+		};
+
+		class ModuleDescription
+		{
+			description="Spawns forces from the compiler pool. Can toggle between dynamic selection waves or whole-pool dumping.";
+			sync[]={};
+		};
+	};
+
+	// ==========================================
+	// 2. RESPAWN FORCES MODULE
+	// ==========================================
+	class DNBT_RespawnForces_Module: Module_F
+	{
+		scope=2;
+		displayName="Repawn Forces";
+		author="DNBT";
+		category="DNBT_Spawn_MODULES";
+		function="DNBT_fnc_reinf";
+		functionPriority=3;
+		isGlobal=0;
+		isTriggerActivated=1;
+		isDisposable=1;
+
+		class Attributes
+		{
+			class Side_Attribute
+			{
+				property="DNBT_RespawnForces_Module_side";
+				control="Combo";
+				displayName="Side";
+				typeName="STRING";
+				defaultValue="'west'";
+				expression="_this setVariable ['_side', _value];";
+				class values
+				{
+					class west { name="BLUFOR"; value="west"; default=1; };
+					class east { name="OPFOR"; value="east"; };
+					class resistance { name="INDEPENDENT"; value="resistance"; };
+					class civilian { name="CIVILIAN"; value="civilian"; };
+				};
+			};
+			class SpawnAllMode_Attribute
+			{
+				property="DNBT_RespawnForces_Module_spawnAll";
+				control="Checkbox";
+				displayName="Spawn Entire Pool";
+				tooltip="If checked, ignores random selection and deploys every single group in the array pool.";
+				typeName="NUMBER";
+				defaultValue="true";
+				expression="_this setVariable ['_spawnAll', _value];";
+			};
+			class MaxSpot_Attribute
+			{
+				property="DNBT_RespawnForces_Module_maxSpot";
+				control="Checkbox";
+				displayName="Maximise Spotting Capabilities";
+				tooltip="If checked, sets all spawned units to maximum spotting distance and minimum spotting reaction times.";
+				typeName="NUMBER";
+				defaultValue="true";
+				expression="_this setVariable ['_maxSpot', _value];";
+			};
+			class Threshold_Attribute
+			{
+				property="DNBT_RespawnForces_Module_threshold";
+				control="Edit";
+				displayName="Respawn Threshold";
+				tooltip="Ratio of remaining power to starting power at which to spawn new wave";
+				typeName="NUMBER";
+				defaultValue="0.4";
+				expression="_this setVariable ['_threshold', _value];";
+			};
+			class CustomBasePower_Attribute
+			{
+				property="DNBT_RespawnForces_Module_customBasePower";
+				control="Edit";
+				displayName="Custom Base Power";
+				tooltip="Set custom starting base power, set to -1 for automatic";
+				typeName="NUMBER";
+				defaultValue="-1";
+				expression="_this setVariable ['_customBasePower', _value];";
+			};
+			class SpawnsAtOnce_Attribute
+			{
+				property="DNBT_RespawnForces_Module_rStrgt";
+				control="Edit";
+				displayName="Spawns At Once / Waves";
+				typeName="NUMBER";
+				defaultValue="1";
+				expression="_this setVariable ['_rStrgt', _value];";
+			};
+			class SpawnRadius_Attribute
+			{
+				property="DNBT_RespawnForces_Module_SpawnRadius";
+				control="Edit";
+				displayName="Spawn Radius";
+				typeName="NUMBER";
+				defaultValue="300";
+				expression="_this setVariable ['_SpawnRadius', _value];";
+			};
+			class CustomPool_Attribute
+			{
+				property="DNBT_RespawnForces_Module_Pool";
+				control="Edit";
+				displayName="Custom Pool";
+				typeName="STRING";
+				defaultValue="'[]'";
+				expression="_this setVariable ['_Pool', _value];";
+			};
+			class PlayerRange_Attribute
+			{
+				property="DNBT_RespawnForces_Module_playerRange";
+				control="Edit";
+				displayName="Player Disable Range";
+				typeName="NUMBER";
+				defaultValue="0";
+				expression="_this setVariable ['_playerRange', _value];";
+			};
+			class ExtraArgs_Attribute
+			{
+				property="DNBT_RespawnForces_Module_ExtraArgs";
+				control="Edit";
+				displayName="Arguments";
+				typeName="STRING";
+				defaultValue="''";
+				expression="_this setVariable ['_ExtraArgs', _value];";
+			};
+		};
+
+		class ModuleDescription
+		{
+			description="Spawns forces from the compiler pool. Can toggle between dynamic selection waves or whole-pool dumping.";
+			sync[]={};
+		};
+	};
+};
+
+class CfgFunctions
+{
+	class DNBT
+	{
+		class Modules
+		{
+			class AssetCompiler
+			{
+				description="AssetCompiler";
+				file="\spawn\assetCompiler.sqf";
+			};
+
+			class reinf
+			{
+				description="Unified Spawn Script Handler";
+				file="\spawn\reinforcements.sqf";
+			};
+
+			class reinfi
+			{
+				description="REINF1";
+				file="\spawn\rInit.sqf";
+				preinit=1;
+			};
+		};	
+	};
+};
