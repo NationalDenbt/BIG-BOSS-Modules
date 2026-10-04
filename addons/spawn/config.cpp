@@ -44,15 +44,25 @@ class CfgVehicles
 
 		class Attributes
 		{
-			class ArrVar_Attribute
+			class RandomPool_Attribute
 			{
-				property="DNBT_AssetCompiler_Module_ArrVar";
+				property="DNBT_AssetCompiler_Module_randomPool";
+				control="Checkbox";
+				displayName="Random Pool";
+				tooltip="If checked, connected modules will spawn individual random groups from selected pool, otherwise entire pool";
+				typeName="NUMBER";
+				defaultValue="false";
+				expression="_this setVariable ['_randomPool', _value];";
+			};
+			class RandomGroups_Attribute
+			{
+				property="DNBT_AssetCompiler_Module_NumGroups";
 				control="Edit";
-				displayName="Array Variable";
-				tooltip="Assets pool will be stored under this variable if desired. Does not work for Air Reinforcements.";
-				typeName="STRING";
-				expression="_this setVariable ['_ArrVar', _value];";
-				defaultValue="''";
+				displayName="Number of spawns";
+				tooltip="In random mode: number of single groups to be spawned. Otherwise, number of times whole pool will be spawned.";
+				typeName="NUMBER";
+				defaultValue="1";
+				expression="_this setVariable ['_numGroups', _value];";
 			};
 		};
 
@@ -96,25 +106,15 @@ class CfgVehicles
 					class civilian { name="CIVILIAN"; value="civilian"; };
 				};
 			};
-			class SpawnAllMode_Attribute
+			class SpawnAllPoolsMode_Attribute
 			{
-				property="DNBT_SpawnForces_Module_spawnAll";
+				property="DNBT_SpawnForces_Module_spawnAllPools";
 				control="Checkbox";
-				displayName="Spawn Entire Pool";
-				tooltip="If checked, ignores random selection and deploys every single group in the array pool.";
+				displayName="Spawn All Pools";
+				tooltip="If checked, include all synchronised pools, otherwise select at random";
 				typeName="NUMBER";
 				defaultValue="true";
-				expression="_this setVariable ['_spawnAll', _value];";
-			};
-			class MaxSpot_Attribute
-			{
-				property="DNBT_SpawnForces_Module_maxSpot";
-				control="Checkbox";
-				displayName="Maximise Spotting Capabilities";
-				tooltip="If checked, sets all spawned units to maximum spotting distance and minimum spotting reaction times.";
-				typeName="NUMBER";
-				defaultValue="true";
-				expression="_this setVariable ['_maxSpot', _value];";
+				expression="_this setVariable ['_spawnAllPools', _value];";
 			};
 			class SpawnsAtOnce_Attribute
 			{
@@ -134,14 +134,15 @@ class CfgVehicles
 				defaultValue="300";
 				expression="_this setVariable ['_SpawnRadius', _value];";
 			};
-			class CustomPool_Attribute
+			class MaxSpot_Attribute
 			{
-				property="DNBT_SpawnForces_Module_Pool";
-				control="Edit";
-				displayName="Custom Pool";
-				typeName="STRING";
-				defaultValue="'[]'";
-				expression="_this setVariable ['_Pool', _value];";
+				property="DNBT_SpawnForces_Module_maxSpot";
+				control="Checkbox";
+				displayName="Maximise Spotting Capabilities";
+				tooltip="If checked, sets all spawned units to maximum spotting distance and minimum spotting reaction times.";
+				typeName="NUMBER";
+				defaultValue="true";
+				expression="_this setVariable ['_maxSpot', _value];";
 			};
 			class PlayerRange_Attribute
 			{
@@ -203,15 +204,34 @@ class CfgVehicles
 					class civilian { name="CIVILIAN"; value="civilian"; };
 				};
 			};
-			class SpawnAllMode_Attribute
+			class SpawnAllPoolsMode_Attribute
 			{
-				property="DNBT_RespawnForces_Module_spawnAll";
+				property="DNBT_RespawnForces_Module_spawnAllPools";
 				control="Checkbox";
-				displayName="Spawn Entire Pool";
-				tooltip="If checked, ignores random selection and deploys every single group in the array pool.";
+				displayName="Spawn All Pool";
+				tooltip="If checked, include all synchronised pools, otherwise select at random";
 				typeName="NUMBER";
 				defaultValue="true";
-				expression="_this setVariable ['_spawnAll', _value];";
+				expression="_this setVariable ['_spawnAllPools', _value];";
+			};
+			class SpawnsAtOnce_Attribute
+			{
+				property="DNBT_RespawnForces_Module_rStrgt";
+				control="Edit";
+				displayName="Spawns At Once / Waves";
+				tooltip="Controls the number of synchronised pools to spawn in random mode, number of times to spawn all synchronised pools in spawn all mode.";
+				typeName="NUMBER";
+				defaultValue="1";
+				expression="_this setVariable ['_rStrgt', _value];";
+			};
+			class SpawnRadius_Attribute
+			{
+				property="DNBT_RespawnForces_Module_SpawnRadius";
+				control="Edit";
+				displayName="Spawn Radius";
+				typeName="NUMBER";
+				defaultValue="300";
+				expression="_this setVariable ['_SpawnRadius', _value];";
 			};
 			class MaxSpot_Attribute
 			{
@@ -242,33 +262,6 @@ class CfgVehicles
 				typeName="NUMBER";
 				defaultValue="-1";
 				expression="_this setVariable ['_customBasePower', _value];";
-			};
-			class SpawnsAtOnce_Attribute
-			{
-				property="DNBT_RespawnForces_Module_rStrgt";
-				control="Edit";
-				displayName="Spawns At Once / Waves";
-				typeName="NUMBER";
-				defaultValue="1";
-				expression="_this setVariable ['_rStrgt', _value];";
-			};
-			class SpawnRadius_Attribute
-			{
-				property="DNBT_RespawnForces_Module_SpawnRadius";
-				control="Edit";
-				displayName="Spawn Radius";
-				typeName="NUMBER";
-				defaultValue="300";
-				expression="_this setVariable ['_SpawnRadius', _value];";
-			};
-			class CustomPool_Attribute
-			{
-				property="DNBT_RespawnForces_Module_Pool";
-				control="Edit";
-				displayName="Custom Pool";
-				typeName="STRING";
-				defaultValue="'[]'";
-				expression="_this setVariable ['_Pool', _value];";
 			};
 			class PlayerRange_Attribute
 			{

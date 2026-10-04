@@ -21,6 +21,7 @@ private _maxSpot = _logic getVariable ["_maxSpot", true];
 //get threshold for respawn module
 private _threshold = -1;
 private _customBasePower = -1;
+
 if ((typeOf _logic) == "DNBT_RespawnForces_Module") then
 {
     _threshold = _logic getVariable ["_threshold", true];
@@ -28,33 +29,73 @@ if ((typeOf _logic) == "DNBT_RespawnForces_Module") then
 };
 
 // Read the mode checkbox integer choice
-private _spawnAllMode = _logic getVariable ["_spawnAll", true];
+private _spawnAllPoolsMode = _logic getVariable ["_spawnAllPools", true];
 
-private _poolRaw = _logic getVariable ["_Pool", "[]"];
-private _Pool = call compile _poolRaw;
+private _compilerPools = _logic getVariable ["_CompilerPools", []];
+
+// Helper function to execute spawning based on current setting
+private _fn_spawnPoolGroups = {
+    params ["_poolContainer", "_SpawnPos", "_SpawnRadius", "_side", "_maxSpot", "_ExtraArgs"];
+
+    private _targetPool = _poolContainer select 0;
+    private _isRandomPool = _poolContainer select 1;
+    private _numGroups = _poolContainer select 2;
+
+    for "_i" from 1 to _numGroups do
+    {
+        if (_isRandomPool) then 
+        {
+            //choose _numGroups random groups
+            if !(_targetPool isEqualTo []) then 
+            {
+                private _pickedGroup = selectRandom _targetPool;
+                [_SpawnPos, _SpawnRadius, _side, _pickedGroup, _maxSpot, _ExtraArgs] call SpawnRGroup;
+            };
+        }
+        else
+        {
+            //spawn entire pool _numGroups times
+            {
+                [_SpawnPos, _SpawnRadius, _side, _x, _maxSpot, _ExtraArgs] call SpawnRGroup;
+            } 
+            forEach _targetPool;
+        }
+    };
+};
+
+// Main processing loop: determine target pools based on _spawnAllPoolsMode
+private _fn_processSpawns = {
+    params ["_compilerPools", "_spawnAllPoolsMode", "_SpawnPos", "_SpawnRadius", "_side", "_maxSpot", "_ExtraArgs", "_rStrgt"];
+
+    if (_compilerPools isEqualTo []) exitWith {};
+
+    if (_spawnAllPoolsMode) then 
+    {
+        // Deploy from EVERY synchronized pool
+        for "_i" from 1 to _rStrgt do
+        {
+            {
+                [_x, _SpawnPos, _SpawnRadius, _side, _maxSpot, _ExtraArgs] call _fn_spawnPoolGroups;
+            } forEach _compilerPools;
+        };
+    } 
+    else 
+    {
+        // Select ONE pool at random and deploy from it
+        for "_i" from 1 to _rStrgt do
+        {
+            private _selectedPool = selectRandom _compilerPools;
+            [_selectedPool, _SpawnPos, _SpawnRadius, _side, _maxSpot, _ExtraArgs] call _fn_spawnPoolGroups;
+        };
+    };
+};
 
 // ========================================================================
 // BRANCH A: STANDARD SPAWN FORCES MODULE (threshold is default -1)
 // ========================================================================
 if (_threshold < 0) exitWith 
 {
-    if (_spawnAllMode) then 
-    {        
-        for "_i" from 1 to _rStrgt do
-        {
-            {
-                [_SpawnPos, _SpawnRadius, _side, _x, _maxSpot, _ExtraArgs] call SpawnRGroup;
-            } forEach _Pool;
-        };
-    } 
-    else 
-    {
-        for "_i" from 1 to _rStrgt do
-        {
-            private _pickedGroup = selectRandom _Pool;
-            [_SpawnPos, _SpawnRadius, _side, _pickedGroup, _maxSpot, _ExtraArgs] call SpawnRGroup;
-        };
-    };
+    [_compilerPools, _spawnAllPoolsMode, _SpawnPos, _SpawnRadius, _side, _maxSpot, _ExtraArgs, _rStrgt] call _fn_processSpawns;
 };
 
 // ========================================================================
@@ -105,23 +146,7 @@ if (_thresholdPower > 0 && _sideIndex != -1) then
             // Only trigger if power metrics have successfully computed real data (>= 0)
             if (_sideCurrentPowerVal >= 0 && { _sideCurrentPowerVal <= _thresholdPower }) then
             {
-                if (_spawnAllMode) then 
-                {   
-                    for "_i" from 1 to _rStrgt do
-                    {
-                        {
-                            [_SpawnPos, _SpawnRadius, _side, _x, _maxSpot, _ExtraArgs] call SpawnRGroup;
-                        } forEach _Pool;
-                    };
-                } 
-                else 
-                {
-                    for "_i" from 1 to _rStrgt do
-                    {
-                        private _pickedGroup = selectRandom _Pool;
-                        [_SpawnPos, _SpawnRadius, _side, _pickedGroup, _maxSpot, _ExtraArgs] call SpawnRGroup;
-                    };
-                };
+                [_compilerPools, _spawnAllPoolsMode, _SpawnPos, _SpawnRadius, _side, _maxSpot, _ExtraArgs, _rStrgt] call _fn_processSpawns;
             };
         };
     };
