@@ -106,4 +106,6 @@ SpawnRGroup = {
             if (_ExtraArgs != "") then { (leader _grp) call compile _ExtraArgs; };
         };
     };
+
+    _grp;
 };

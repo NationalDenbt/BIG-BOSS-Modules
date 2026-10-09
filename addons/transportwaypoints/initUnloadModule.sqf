@@ -1,7 +1,7 @@
 private _logic = _this select 0;
 
 private _side = call compile (_logic getvariable "_side");
-private _pos =  getpos _logic;
+private _pos =  getposATL _logic;
 
 // Find the FIRST synchronized Intermediate Waypoint Module (ignore any extras)
 private _intermediatePoint = [];
@@ -9,7 +9,7 @@ private _syncedObjects = synchronizedObjects _logic;
 private _wpIndex = _syncedObjects findIf { typeOf _x == "DNBT_ModuleIntermediateWaypoint" };
 
 if (_wpIndex != -1) then {
-    _intermediatePoint = getPos (_syncedObjects select _wpIndex);
+    _intermediatePoint = getPosATL (_syncedObjects select _wpIndex);
 };
 
 private _unloadDataBlock = [_pos, _intermediatePoint];

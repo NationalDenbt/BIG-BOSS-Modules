@@ -7,7 +7,8 @@ class CfgPatches
 		units[]={
 			"DNBT_AssetCompiler_Module",
 			"DNBT_SpawnForces_Module",
-			"DNBT_RespawnForces_Module"
+			"DNBT_RespawnForces_Module",
+			"DNBT_PlayerSpawnHandler"
 		};
 		requiredVersion=1.0;
 		requiredAddons[]={"A3_Modules_F"};
@@ -289,6 +290,76 @@ class CfgVehicles
 			sync[]={};
 		};
 	};
+
+	// ==========================================
+	// 4. PLAYER SPAWN HANDLER MODULE
+	// ==========================================
+	class DNBT_PlayerSpawnHandler: Module_F
+	{
+		scope=2;
+		displayName="Player Spawn Handler";
+		author="DNBT";
+		category="DNBT_Spawn_MODULES";
+		function="DNBT_fnc_PlayerSpawnHandler";
+		functionPriority=3;
+		isGlobal=0;
+		isTriggerActivated=1;
+		isDisposable=1;
+
+		class Attributes
+		{
+			class Side_Attribute
+			{
+				property="DNBT_PlayerSpawnHandler_side";
+				control="Combo";
+				displayName="Side";
+				typeName="STRING";
+				defaultValue="'west'";
+				expression="_this setVariable ['_side', _value];";
+				class values
+				{
+					class west { name="BLUFOR"; value="west"; default=1; };
+					class east { name="OPFOR"; value="east"; };
+					class resistance { name="INDEPENDENT"; value="resistance"; };
+					class civilian { name="CIVILIAN"; value="civilian"; };
+				};
+			};
+			class SpawnRadius_Attribute
+			{
+				property="DNBT_PlayerSpawnHandler_SpawnRadius";
+				control="Edit";
+				displayName="Spawn Radius";
+				typeName="NUMBER";
+				defaultValue="50";
+				expression="_this setVariable ['_SpawnRadius', _value];";
+			};
+			class MaxSpot_Attribute
+			{
+				property="DNBT_PlayerSpawnHandler_maxSpot";
+				control="Checkbox";
+				displayName="Maximise Spotting Capabilities";
+				tooltip="If checked, sets all spawned units to maximum spotting distance and minimum spotting reaction times.";
+				typeName="NUMBER";
+				defaultValue="true";
+				expression="_this setVariable ['_maxSpot', _value];";
+			};
+			class ExtraArgs_Attribute
+			{
+				property="DNBT_PlayerSpawnHandler_ExtraArgs";
+				control="Edit";
+				displayName="Arguments";
+				typeName="STRING";
+				defaultValue="''";
+				expression="_this setVariable ['_ExtraArgs', _value];";
+			};
+		};
+
+		class ModuleDescription
+		{
+			description="Spawns non-player compiled groups at start. Upon global variable trigger, respawns secondary groups, restores player loadout/vehicle, and reconstructs player group.";
+			sync[]={};
+		};
+	};
 };
 
 class CfgFunctions
@@ -314,6 +385,12 @@ class CfgFunctions
 				description="REINF1";
 				file="\spawn\rInit.sqf";
 				preinit=1;
+			};
+
+			class PlayerSpawnHandler
+			{
+				description="Player Spawn Handler";
+				file="\spawn\playerSpawnHandler.sqf";
 			};
 		};	
 	};

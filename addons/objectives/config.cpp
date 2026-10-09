@@ -37,6 +37,16 @@ class CfgFunctions
             { 
                 file = "\objectives\objectiveSettings.sqf"; 
             };
+
+            class objectiveConditions
+            {
+                file = "\objectives\objectiveConditions.sqf"
+            };
+
+            class objectiveActivation
+            {
+                file = "\objectives\objectiveActivation.sqf"
+            };
         };
     };
 };
@@ -79,11 +89,23 @@ class CfgVehicles
                 };
             };
 
+            class AutoDir_Attribute
+			{
+				property="DNBT_Objective_autoDir";
+				control="Checkbox";
+				displayName="Automatic Alignment";
+				tooltip="Automatically align module with commanders";
+				typeName="NUMBER";
+				defaultValue="true";
+				expression="_this setVariable ['_autoDir', _value];";
+			};
+
             class ObjectiveAxis_Attribute
             {
                 property="DNBT_Objective_axis";
                 control="Edit";
                 displayName="Objective direction";
+                tooltip="Set direction in degrees if automatic alignment unchecked.";
                 typeName="NUMBER";
                 defaultValue="0";
                 expression="_this setVariable ['_direction', _value];";
@@ -115,6 +137,15 @@ class CfgVehicles
                 typeName="NUMBER";
                 defaultValue="100";
                 expression="_this setVariable ['_RadiusObjectivePoint', _value];";
+            };  
+            class CaptureTime_Attribute
+            {
+                property="DNBT_Objective_CaptureTime";
+                control="Edit";
+                displayName="Capture Time (seconds)";
+                typeName="NUMBER";
+                defaultValue="60";
+                expression="_this setVariable ['_CaptureTime', _value];";
             };
             class WidthObjectiveCentre_Attribute
             {

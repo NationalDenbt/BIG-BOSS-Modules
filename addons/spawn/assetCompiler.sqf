@@ -3,6 +3,7 @@ private _logic = _this select 0;
 private _SyncedAssets = [];
 private _PoolModules = [];
 private _SyncedCompilers = [];
+private _PlayerSpawnModules = [];
 private _MainPool = [];
 private _SyncedGroups = [];
 private _SyncedEmpties = [];
@@ -10,31 +11,46 @@ private _civVeh = [];
 private _civMen = [];
 private _civFact = [];
 
-// Check if this Asset Compiler is set to Random Pool mode (default false)
+// Player spawn handler specific data
+private _PlayerLoadout = [];
+private _PlayerVehicleData = []; 
+private _PlayerGroupPool = [];
+private _PlayerGroupType = "Default";
+private _OtherGroupsPool = [];
+private _playerIsLeader = false; // Scoped at root level
+
 private _isRandomPool = _logic getVariable ["_randomPool", false];
 private _numGroups = _logic getVariable ["_numGroups", 1];
 
-// Separate synchronized objects into asset compilers, spawn modules, and raw unit assets
+// Separate synchronized objects
 {
     switch (typeOf _x) do {
         case "DNBT_SpawnForces_Module";
         case "DNBT_RespawnForces_Module": { _PoolModules pushBackUnique _x; };
+        case "DNBT_PlayerSpawnHandler": { _PlayerSpawnModules pushBackUnique _x; };
         case "DNBT_AssetCompiler_Module": { _SyncedCompilers pushBackUnique _x; };
-        default { 
+        default 
+        { 
             _SyncedAssets pushBack _x; 
-            _x enableSimulationGlobal false; 
-            _x allowDamage false;
+            
+            // Check if the asset or any member in its group is a player
+            private _isPlayerAsset = isPlayer _x || { { isPlayer _x } count (units (group _x)) > 0 };
+
+            if (!_isPlayerAsset) then {
+                _x enableSimulationGlobal false; 
+                _x allowDamage false;
+            };
         };
     };
 } forEach (synchronizedObjects _logic);
 
-// If other Asset Compilers are synchronized directly, make sure they are connected to all associated pool modules
 {
     private _compiler = _x;
     {
         switch (typeOf _x) do {
             case "DNBT_SpawnForces_Module";
             case "DNBT_RespawnForces_Module": { _PoolModules pushBackUnique _x; };
+            case "DNBT_PlayerSpawnHandler": { _PlayerSpawnModules pushBackUnique _x; };
         };
     } forEach (synchronizedObjects _compiler);
 } forEach _SyncedCompilers;
@@ -48,45 +64,91 @@ private _numGroups = _logic getVariable ["_numGroups", 1];
 } forEach _SyncedAssets;
 
 {
+    private _currentGrp = _x;
     private _GUnits = [];
     private _Vehicles = [];
+    private _containsPlayer = false;
+    private _PlayerVehicles = [];
 
-    // Detect if the user set a custom group type variable on any unit in this group
+    // Check if the player is leader of this group
+    private _origLeader = leader _currentGrp;
+
     private _grpType = "Default";
     {
         private _checkType = _x getVariable ["DNBT_GroupType", ""];
         if (_checkType != "") exitWith { _grpType = _checkType; };
-    } forEach (units _x);
+    } forEach (units _currentGrp);
 
     {
-        if ((vehicle _x) == _x) then {
-            _civMen pushBack (typeOf _x); 
-            _civFact pushBackUnique (faction _x); 
-            _GUnits pushBack [(typeOf _x), getUnitLoadout _x];
+        if (isPlayer _x) then {
+            _containsPlayer = true;
+            _PlayerLoadout = getUnitLoadout _x;
+            _playerIsLeader = (_origLeader == _x);
+            
+            if ((vehicle _x) != _x) then {
+                private _pVeh = vehicle _x;
+                _PlayerVehicles pushBackUnique _pVeh;
+                
+                private _pylons = getPylonMagazines _pVeh;
+                private _playerRole = assignedVehicleRole _x;
+                
+                _PlayerVehicleData pushBack [typeOf _pVeh, _pylons, _playerRole];
+            };
         } else {
-            _Vehicles pushBackUnique (vehicle _x);
+            if ((vehicle _x) == _x) then {
+                _civMen pushBack (typeOf _x); 
+                _civFact pushBackUnique (faction _x); 
+                _GUnits pushBack [(typeOf _x), getUnitLoadout _x];
+            } else {
+                _Vehicles pushBackUnique (vehicle _x);
+            };
         };
-    } forEach (units _x);
+    } forEach (units _currentGrp);
 
     {
         private _crewGear = [];
         private _crewClasses = [];
         private _pylons = [];
-        { _crewGear pushBack (getUnitLoadout _x); } forEach (crew _x);
-        { _crewClasses pushBack (typeOf _x); } forEach (crew _x);
+        private _hasPlayerInCrew = false;
+
+        {
+            if (isPlayer _x) then {
+                _containsPlayer = true;
+                _hasPlayerInCrew = true;
+                _PlayerLoadout = getUnitLoadout _x;
+                _playerIsLeader = (_origLeader == _x);
+            } else {
+                _crewGear pushBack (getUnitLoadout _x);
+                _crewClasses pushBack (typeOf _x);
+            };
+        } forEach (crew _x);
+
         _pylons = getPylonMagazines _x;
 
         _civFact pushBackUnique (faction _x);
         _civVeh pushBack (typeOf _x);
+
         _GUnits pushBack [(typeOf _x), _crewGear, _crewClasses, _pylons];
+
+        if (_hasPlayerInCrew) then {
+            _PlayerVehicles pushBackUnique _x;
+        };
 
     } forEach _Vehicles;
 
-    _MainPool pushBack [_GUnits, _grpType];
+    if (_containsPlayer) then {
+        // Save loadout template for redeployment, but do not add to general pools
+        _PlayerGroupPool = [_GUnits, _grpType];
+        _PlayerGroupType = _grpType;
+    } else {
+        _MainPool pushBack [_GUnits, _grpType];
+        _OtherGroupsPool pushBack [_GUnits, _grpType];
 
-    { deleteVehicle _x; } forEach (units _x);
-    { deleteVehicle _x; } forEach _Vehicles;
-    deleteGroup _x;
+        // Clean up non-player groups only
+        { deleteVehicle _x; } forEach (units _currentGrp);
+        { deleteVehicle _x; } forEach _Vehicles;
+        deleteGroup _currentGrp;
+    };
 
 } forEach _SyncedGroups;
 
@@ -97,29 +159,27 @@ private _numGroups = _logic getVariable ["_numGroups", 1];
     _civVeh pushBack (typeOf _x);
     
     private _checkType = _x getVariable ["DNBT_GroupType", "Default"];
-    _MainPool pushBack [[[(typeOf _x), [], [], _pylons]], _checkType];
+    private _emptyComp = [[[(typeOf _x), [], [], _pylons]], _checkType];
+    
+    _MainPool pushBack _emptyComp;
+    _OtherGroupsPool pushBack _emptyComp;
+    
     deleteVehicle _x;
     
 } forEach _SyncedEmpties;
 
-// Register pool structure [_MainPool, _isRandomPool, _numGroups] onto connected spawn modules
 {
     private _existingPools = _x getVariable ["_CompilerPools", []];
     _existingPools pushBack [_MainPool, _isRandomPool, _numGroups];
     _x setVariable ["_CompilerPools", _existingPools];
-
-    // Fallback single-pool variable assignment for backward compatibility
     _x setVariable ["_Pool", str _MainPool];
-
-    /*
-    if ((typeOf _x) == "NR6_AirReinfA_Module") then {
-        _ModPool = [];
-        {
-            { _ModPool pushBack _x; } forEach _x;
-        } forEach _MainPool;
-
-        _x setVariable ["_Pool", str _ModPool];
-    };
-    */
-    
 } forEach _PoolModules;
+
+{
+    _x setVariable ["DNBT_PlayerLoadout", _PlayerLoadout];
+    _x setVariable ["DNBT_PlayerVehicleData", _PlayerVehicleData];
+    _x setVariable ["DNBT_PlayerGroupPool", _PlayerGroupPool];
+    _x setVariable ["DNBT_OtherGroupsPool", _OtherGroupsPool];
+    _x setVariable ["DNBT_PlayerIsLeader", _playerIsLeader];
+    _x setVariable ["_PlayerHandlerData", [_PlayerLoadout, _PlayerVehicleData, _PlayerGroupPool, _OtherGroupsPool, _playerIsLeader]];
+} forEach _PlayerSpawnModules;

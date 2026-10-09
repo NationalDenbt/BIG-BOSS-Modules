@@ -2,6 +2,7 @@ private _logic = _this select 0;
 
 // Fetch values safely with default fallbacks
 private _radius        = _logic getVariable ["_RadiusObjectivePoint", 100];
+private _captureTime   = _logic getVariable ["_CaptureTime", 60];
 private _widthObjCtr   = _logic getVariable ["_WidthObjectiveCentre", 7];
 private _widthCtr      = _logic getVariable ["_WidthCentre", 9];
 private _depthCtr      = _logic getVariable ["_DepthCentre", 4];
@@ -22,6 +23,17 @@ if (_offsetFlank isEqualType "") then { _offsetFlank = parseNumber _offsetFlank;
 // Safely parse out combo-box choices
 private _debugMode = call compile _debugRaw;
 
-// Bundle settings into a single globally accessible array for your grid/marker script logic
-private _globalSettingsBlock = [_radius, _widthObjCtr, _widthCtr, _depthCtr, _widthFlank, _depthFlank, _offsetFlank, _debugMode];
+// Bundle settings into global array
+private _globalSettingsBlock = [
+    _radius, 
+    _widthObjCtr, 
+    _widthCtr, 
+    _depthCtr, 
+    _widthFlank, 
+    _depthFlank, 
+    _offsetFlank, 
+    _debugMode, 
+    _captureTime
+];
+
 missionNamespace setVariable ["DNBT_Objective_GlobalSettings", _globalSettingsBlock, true];
