@@ -63,7 +63,6 @@ class CfgVehicles
                     class west { name = "BLUFOR"; value = "west"; default = 1; };
                     class east { name = "OPFOR"; value = "east"; };
                     class resistance { name = "INDEPENDENT"; value = "resistance"; };
-                    class civilian { name = "CIVILIAN"; value = "civilian"; };
                 };
             };
         };
