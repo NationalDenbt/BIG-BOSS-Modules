@@ -15,9 +15,39 @@ private _typeString = _logic getVariable ["_assignedType", "Empty"];
         // CRITICAL CHECK: Only execute if the vehicle has crew placed inside it
         if !(_vehicleCrew isEqualTo []) then {
             
+            // stamp auxiliary settings if the vehicle is a helicopter
+            if (_typeString == "AXH") then 
+            {
+                private _allowTransport = call compile (_logic getVariable "_allowTransport");
+                if (_allowTransport == 2) then {_typeString = "STH"} else {_typeString = "TPH"};
+
+                private _heliSize = call compile (_logic getVariable "_heliSize");
+                private _allowCAS = _logic getVariable "_allowCAS";
+                private _allowAT = _logic getVariable "_allowAT";
+                private _allowRecon = _logic getVariable "_allowRecon";
+                
+                _allowTransport = (_allowTransport > 0);
+
+                private _heliData = [_allowTransport, _heliSize, _allowCAS, _allowAT, _allowRecon];
+                _x setVariable ["DNBT_HeliData", _heliData, true];
+
+                // Stamp the group as well
+                private _crewGrp = group (_vehicleCrew select 0);
+                if !(isNull _crewGrp) then {
+                    _crewGrp setVariable ["DNBT_HeliData", _heliData, true];
+                };
+            };
+
+            //get special or regular mode for land transport pool vehicles
+            if (_typeString == "AXL") then 
+            {
+                private _allowTransport =  call compile (_logic getVariable "_allowTransport");
+                if (_allowTransport == 2) then {_typeString = "STL"} else {_typeString = "TPL"};
+            };
+
             // Stamp the vehicle object itself so the compiler can read it
             _x setVariable ["DNBT_GroupType", _typeString, true];
-            
+
             // Stamp every individual crew member inside the vehicle
             {
                 _x setVariable ["DNBT_GroupType", _typeString, true];

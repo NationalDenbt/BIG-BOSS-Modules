@@ -6,19 +6,31 @@ SpawnRGroup = {
     if (isNil "_side") exitWith { systemChat "SpawnRGroup Error: Side is undefined!"; };
     if (isNil "_SpawnPos" || { _SpawnPos isEqualTo [] }) exitWith { systemChat "SpawnRGroup Error: Spawn positions missing!"; };
 
+    if (_SpawnRadius < 1) then {_SpawnRadius = 1};
+
     private _selectedPos = selectRandom _SpawnPos;
     private _grp = grpNull;
 
     private _SelGroup = [];
+    private _heliData = [];
     private _assignedType = "Default";
 
     // Directly process the single group array passed into the function
     if ((typeName _Pool) isEqualTo "ARRAY") then {
         // Unbox metadata if it contains a group type string tag
-        if (count _Pool > 1 && { typeName (_Pool select 1) isEqualTo "STRING" }) then {
+        if (count _Pool > 1 && { typeName (_Pool select 1) isEqualTo "STRING" }) then 
+        {
             _SelGroup = _Pool select 0;
             _assignedType = _Pool select 1;
-        } else {
+
+            // Unpack extra data for helicopters
+            if (_assignedType in ["TPH", "STH"] && {count _Pool > 6}) then 
+            {
+                _heliData = _Pool select [2, 5];
+            };
+        } 
+        else 
+        {
             _SelGroup = _Pool;
         };
 
@@ -26,64 +38,31 @@ SpawnRGroup = {
             {_SelGroup set [_foreachindex,[_x,[],[],[]]]} foreach _SelGroup;
         };
 
+        _selectedPos = ([_selectedPos, 0, _SpawnRadius, 10, 0, 20, 0, [], [_selectedPos]] call BIS_fnc_findSafePos);
         _grp = createGroup _side;
-        _selectedPos = ([_selectedPos,0,_SpawnRadius,10] call BIS_fnc_findSafePos);
-        
-        private _dummyClass = switch (_side) do {
-            case west: { "B_Survivor_F" };
-            case east: { "O_Survivor_F" };
-            case resistance: { "I_Survivor_F" };
-            default { "C_man_1" };
-        };
-        private _dummy = _grp createUnit [_dummyClass, _selectedPos, [], 0, "NONE"];
-        
+
         {
-            private _class = "";
-            private _gear = [];
-            
-            if (typeName (_x select 0) isEqualTo "ARRAY") then {
-                _class = (_x select 0) select 0;
-                _gear = (_x select 0) select 1;
-            } else {
-                _class = _x select 0;
-                _gear = _x select 1;
-            };
+            private _class = if (typeName (_x select 0) isEqualTo "ARRAY") then { (_x select 0) select 0 } else { _x select 0 };
+            private _gear = if (typeName (_x select 0) isEqualTo "ARRAY") then { (_x select 0) select 1 } else { _x select 1 };
 
             if (_class isKindOf "Man") then {
-                private _tempGrp = createGroup [civilian, true];
-                private _unit = _tempGrp createUnit [_class, ([_selectedPos,0,30,1] call BIS_fnc_findSafePos), [], 0, "NONE"];
-                
-                [_unit] joinSilent _grp;
-                deleteGroup _tempGrp;
-                
-                if not (_gear isEqualTo []) then { _unit setUnitLoadout _gear; };
-
+                private _unit = _grp createUnit [_class, _selectedPos, [], 0, "NONE"];
+                if (!(_gear isEqualTo [])) then { _unit setUnitLoadout _gear; };
             } else {
                 private _crewGear = _x select 1;
-                
-                private _tempGrp = createGroup [civilian, true];
-                private _vharr = [([_selectedPos,0,75,10] call BIS_fnc_findSafePos), 0, _class, _tempGrp] call BIS_fnc_spawnVehicle;
+                private _vharr = [_selectedPos, 0, _class, _grp] call BIS_fnc_spawnVehicle;
                 private _vehObj = _vharr select 0; 
                 private _crewUnits = _vharr select 1;
                 
-                {
-                    [_x] joinSilent _grp;
-                } forEach _crewUnits;
-                (group _vehObj) deleteGroupWhenEmpty true;
+                { [_x] joinSilent _grp; } forEach _crewUnits;
                 
-                if not ((_x select 3) isEqualTo []) then {
-                    {
-                        _vehObj setPylonLoadOut [(_forEachIndex + 1), _x];
-                    } forEach (_x select 3);
+                if (!((_x select 3) isEqualTo [])) then {
+                    { _vehObj setPylonLoadOut [(_forEachIndex + 1), _x]; } forEach (_x select 3);
                 };
                 
-                {
-                    (_crewUnits select _foreachindex) setUnitLoadout _x;
-                } foreach _crewGear;
+                { (_crewUnits select _forEachIndex) setUnitLoadout _x; } forEach _crewGear;
             };
-        } foreach _SelGroup;
-
-        deleteVehicle _dummy;
+        } forEach _SelGroup;
 
     } else {
         _grp = [([_selectedPos,0,_SpawnRadius,10] call BIS_fnc_findSafePos),_side,_Pool] call BIS_fnc_spawnGroup;
@@ -102,7 +81,22 @@ SpawnRGroup = {
             } forEach (units _grp);
         };
 
-        if not (isNil "_ExtraArgs") then {
+        // Apply helicopter auxiliary variables if it's a helicopter group type
+        if (_assignedType in ["TPH", "STH"]) then {
+
+            _grp setVariable ["DNBT_HeliData", _heliData, true];
+            
+            // Stamp the underlying vehicle object(s) as well for easy script queries
+            {
+                private _veh = vehicle _x;
+
+                _veh setVariable ["DNBT_HeliData", _heliData, true];
+            }
+            forEach (units _grp);
+        };
+
+        if not (isNil "_ExtraArgs") then 
+        {
             if (_ExtraArgs != "") then { (leader _grp) call compile _ExtraArgs; };
         };
     };

@@ -26,7 +26,8 @@ private _numGroups = _logic getVariable ["_numGroups", 1];
 {
     switch (typeOf _x) do {
         case "DNBT_SpawnForces_Module";
-        case "DNBT_RespawnForces_Module": { _PoolModules pushBackUnique _x; };
+        case "DNBT_RespawnForces_Module";
+        case "DNBT_CriticalAssetSpawner_Module": { _PoolModules pushBackUnique _x; };
         case "DNBT_PlayerSpawnHandler": { _PlayerSpawnModules pushBackUnique _x; };
         case "DNBT_AssetCompiler_Module": { _SyncedCompilers pushBackUnique _x; };
         default 
@@ -49,7 +50,8 @@ private _numGroups = _logic getVariable ["_numGroups", 1];
     {
         switch (typeOf _x) do {
             case "DNBT_SpawnForces_Module";
-            case "DNBT_RespawnForces_Module": { _PoolModules pushBackUnique _x; };
+            case "DNBT_RespawnForces_Module";
+            case "DNBT_CriticalAssetSpawner_Module": { _PoolModules pushBackUnique _x; };
             case "DNBT_PlayerSpawnHandler": { _PlayerSpawnModules pushBackUnique _x; };
         };
     } forEach (synchronizedObjects _compiler);
@@ -136,13 +138,27 @@ private _numGroups = _logic getVariable ["_numGroups", 1];
 
     } forEach _Vehicles;
 
-    if (_containsPlayer) then {
+    if (_containsPlayer) then 
+    {
         // Save loadout template for redeployment, but do not add to general pools
         _PlayerGroupPool = [_GUnits, _grpType];
         _PlayerGroupType = _grpType;
-    } else {
-        _MainPool pushBack [_GUnits, _grpType];
-        _OtherGroupsPool pushBack [_GUnits, _grpType];
+    } 
+    else 
+    {
+        //get extra info for heli groups
+        private _groupComp = [_GUnits, _grpType];
+
+        if (_grpType in ["TPH", "STH"] && {count _Vehicles > 0}) then 
+        {
+            private _veh = _Vehicles select 0;
+
+            private _heliData = _veh getVariable "DNBT_HeliData";
+            _groupComp append _heliData;
+        };
+
+        _MainPool pushBack _groupComp;
+        _OtherGroupsPool pushBack _groupComp;
 
         // Clean up non-player groups only
         { deleteVehicle _x; } forEach (units _currentGrp);
@@ -159,7 +175,17 @@ private _numGroups = _logic getVariable ["_numGroups", 1];
     _civVeh pushBack (typeOf _x);
     
     private _checkType = _x getVariable ["DNBT_GroupType", "Default"];
-    private _emptyComp = [[[(typeOf _x), [], [], _pylons]], _checkType];
+    
+    private _emptyComp = if (_checkType in ["TPH", "STH"]) then {
+        private _heliSize   = _x getVariable ["DNBT_HeliSize", 10];
+        private _allowCAS   = _x getVariable ["DNBT_AllowCAS", false];
+        private _allowAT    = _x getVariable ["DNBT_AllowAT", false];
+        private _allowRecon = _x getVariable ["DNBT_AllowRecon", false];
+        
+        [[[(typeOf _x), [], [], _pylons]], _checkType, _heliSize, _allowCAS, _allowAT, _allowRecon]
+    } else {
+        [[[(typeOf _x), [], [], _pylons]], _checkType]
+    };
     
     _MainPool pushBack _emptyComp;
     _OtherGroupsPool pushBack _emptyComp;

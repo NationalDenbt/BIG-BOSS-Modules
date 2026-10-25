@@ -15,11 +15,6 @@ private _logic = _this select 0;
 
 if (!isServer) exitWith {};
 
-// Ensure core spawning function exists
-if (isNil "SpawnRGroup") then {
-    call DNBT_fnc_reinfi;
-};
-
 // Module config parameters
 private _side        = call compile (_logic getVariable "_side");
 private _SpawnPos    = [getPos _logic];
@@ -52,21 +47,18 @@ _playerGroup setVariable ["DNBT_startingSize", _groupSize];
     _x addEventHandler ["Killed", {
         params ["_unit", "_killer"];
         
-        private _currentGroup = group _unit;
-        private _aliveCount = {alive _x} count (units _currentGroup); 
-        private _startingSize = _currentGroup getVariable "DNBT_startingSize";
-        
-        // If alive units drop below 25% of the starting size or 2 or less
-        if ((_aliveCount <= (_startingSize * 0.25)) or (_aliveCount <= 2)) then
+        // ONLY trigger if the respawn system is currently idle (0)
+        if ((missionNamespace getVariable ["DNBT_respawnPlayer", 0]) == 0) then 
         {
-            missionNamespace setVariable ["DNBT_respawnPlayer", 1, true];
-            //private _respawnState = missionNamespace getVariable "DNBT_respawnPlayer";
-            /*
-            if (_respawnState == 0) then
+            private _currentGroup = group _unit;
+            private _aliveCount = {alive _x} count (units _currentGroup); 
+            private _startingSize = _currentGroup getVariable "DNBT_startingSize";
+            
+            // If alive units drop below 25% of the starting size or 2 or less
+            if ((_aliveCount <= (_startingSize * 0.25)) or (_aliveCount <= 2)) then
             {
                 missionNamespace setVariable ["DNBT_respawnPlayer", 1, true];
             };
-            */
         };
     }];
 } forEach (units _playerGroup);
@@ -121,7 +113,7 @@ DNBT_fnc_playRedeployFX = {
 // It uses a dynamic condition so it only shows up when DNBT_respawnPlayer is exactly 1.
 player addAction 
 [
-    "<t color='#FF0000'>Request Redeploy (Force)</t>", 
+    "<t color='#FF0000'>Squad Exhausted: Request Redeploy</t>", 
     {
         params ["_target", "_caller", "_actionId", "_arguments"];
         
@@ -295,15 +287,20 @@ player addEventHandler ["HandleDamage", {
                     };
 
                     _x removeAllEventHandlers "Killed";
-                    _x addEventHandler ["Killed", {
+                    _x addEventHandler ["Killed", 
+                    {
                         params ["_unit", "_killer"];
                         
-                        private _currentGroup = group _unit;
-                        private _aliveCount = {alive _x} count (units _currentGroup); 
-                        private _startingSize = _currentGroup getVariable ["DNBT_startingSize", 1];
-                        
-                        if ((_aliveCount <= (_startingSize * 0.25)) or (_aliveCount <= 2)) then {
-                            missionNamespace setVariable ["DNBT_respawnPlayer", 1, true];
+                        // ONLY trigger if the respawn system is currently idle (0)
+                        if ((missionNamespace getVariable ["DNBT_respawnPlayer", 0]) == 0) then 
+                        {
+                            private _currentGroup = group _unit;
+                            private _aliveCount = {alive _x} count (units _currentGroup); 
+                            private _startingSize = _currentGroup getVariable ["DNBT_startingSize", 1];
+                            
+                            if ((_aliveCount <= (_startingSize * 0.25)) or (_aliveCount <= 2)) then {
+                                missionNamespace setVariable ["DNBT_respawnPlayer", 1, true];
+                            };
                         };
                     }];
                 } forEach (units _newGrp);

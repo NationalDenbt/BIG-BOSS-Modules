@@ -360,6 +360,85 @@ class CfgVehicles
 			sync[]={};
 		};
 	};
+
+	// ==========================================
+	// 5. CRITICAL ASSET SPAWNER MODULE
+	// ==========================================
+	class DNBT_CriticalAssetSpawner_Module: Module_F
+	{
+		scope=2;
+		displayName="Critical Asset Spawner";
+		author="DNBT";
+		category="DNBT_Spawn_MODULES";
+		function="DNBT_fnc_CriticalAssetSpawner";
+		functionPriority=3;
+		isGlobal=0;
+		isTriggerActivated=1;
+		isDisposable=1;
+
+		class Attributes
+		{
+			class Side_Attribute
+			{
+				property="DNBT_CriticalAssetSpawner_Module_side";
+				control="Combo";
+				displayName="Side";
+				typeName="STRING";
+				defaultValue="'west'";
+				expression="_this setVariable ['_side', _value];";
+				class values
+				{
+					class west { name="BLUFOR"; value="west"; default=1; };
+					class east { name="OPFOR"; value="east"; };
+					class resistance { name="INDEPENDENT"; value="resistance"; };
+					class civilian { name="CIVILIAN"; value="civilian"; };
+				};
+			};
+			class TargetCount_Attribute
+			{
+				property="DNBT_CriticalAssetSpawner_Module_targetCount";
+				control="Edit";
+				displayName="Target Asset Count";
+				tooltip="The constant number of active groups this module will maintain.";
+				typeName="NUMBER";
+				defaultValue="3";
+				expression="_this setVariable ['_targetCount', _value];";
+			};
+			class SpawnRadius_Attribute
+			{
+				property="DNBT_CriticalAssetSpawner_Module_SpawnRadius";
+				control="Edit";
+				displayName="Spawn Radius";
+				typeName="NUMBER";
+				defaultValue="50";
+				expression="_this setVariable ['_SpawnRadius', _value];";
+			};
+			class MaxSpot_Attribute
+			{
+				property="DNBT_CriticalAssetSpawner_Module_maxSpot";
+				control="Checkbox";
+				displayName="Maximise Spotting Capabilities";
+				typeName="NUMBER";
+				defaultValue="true";
+				expression="_this setVariable ['_maxSpot', _value];";
+			};
+			class ExtraArgs_Attribute
+			{
+				property="DNBT_CriticalAssetSpawner_Module_ExtraArgs";
+				control="Edit";
+				displayName="Arguments";
+				typeName="STRING";
+				defaultValue="''";
+				expression="_this setVariable ['_ExtraArgs', _value];";
+			};
+		};
+
+		class ModuleDescription
+		{
+			description="Spawns and automatically replenishes a set number of critical assets from synchronized compilers.";
+			sync[]={};
+		};
+	};
 };
 
 class CfgFunctions
@@ -391,6 +470,12 @@ class CfgFunctions
 			{
 				description="Player Spawn Handler";
 				file="\spawn\playerSpawnHandler.sqf";
+			};
+
+			class CriticalAssetSpawner
+			{
+				description="Critical Asset Spawner";
+				file="\spawn\criticalAssetSpawner.sqf";
 			};
 		};	
 	};

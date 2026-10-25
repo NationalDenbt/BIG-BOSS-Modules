@@ -5,12 +5,6 @@
 
 private _logic = _this select 0;
 
-// Dynamic function verification fallback injection check
-if (isNil "SpawnRGroup") then 
-{
-    call DNBT_fnc_reinfi;
-};
-
 private _side = call compile (_logic getvariable "_side");
 private _rStrgt = _logic getvariable ["_rStrgt", 1];
 private _SpawnPos =  [getpos _logic];

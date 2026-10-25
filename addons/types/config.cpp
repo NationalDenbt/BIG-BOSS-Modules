@@ -23,6 +23,19 @@ class CfgPatches
 		version="4.02";
 		weapons[]={};
 	};
+	class DNBT_Aux_Types
+	{
+		author="DNBT";
+		name="DNBT_Aux_Types";
+		units[]={
+			"DNBT_Module_Aux_Type_AXL",
+			"DNBT_Module_Aux_Type_AXH"
+		};
+		requiredVersion=1.0;
+		requiredAddons[]={"A3_Modules_F"};
+		version="4.02";
+		weapons[]={};
+	};
 };
 
 class CfgFactionClasses
@@ -31,6 +44,10 @@ class CfgFactionClasses
 	class DNBT_Types_MODULES: NO_CATEGORY
 	{
 		displayName="DNBT Types";
+	};
+	class DNBT_Aux_Types_MODULES: NO_CATEGORY
+	{
+		displayName="DNBT Auxiliary Types";
 	};
 };
 
@@ -451,6 +468,160 @@ class CfgVehicles
 		class ModuleDescription: ModuleDescription
 		{
 			description="Dedicated anti-air vehicles. May be assigned off-objective to provide air defence to wider area.<br/><br/>Stamps the 'VAA' type tag variable onto all synchronized groups.";
+			sync[]={};
+		};
+	};
+
+	//===================================================================
+	//							AUX TYYPES
+	//===================================================================
+
+	// ==========================================
+	// 13. AXL VEHICLE TYPE ASSIGNER MODULE
+	// ==========================================
+	class DNBT_Module_Type_AXL: Module_F
+	{
+		scope=2;
+		displayName="LAND TRANSPORT";
+		author="DNBT";
+		category="DNBT_Aux_Types_MODULES";
+		function="DNBT_fnc_VarAssigner";
+		functionPriority=1; 
+		isGlobal=0;
+		isTriggerActivated=0;
+		isDisposable=1;
+
+		class Attributes: AttributesBase
+		{
+			class ModuleDescription: ModuleDescription 
+			{
+				control = "ModuleInfo";
+				property="DNBT_Module_Aux_Type_AXL_Val";
+				typeName="STRING";
+				defaultValue="'AXL'"; 
+				expression="_this setVariable ['_assignedType', _value, true];";
+			};
+
+			class AllowTransport_Attribute
+			{
+				property="DNBT_Module_Aux_Type_AXL_AllowTransport";
+				control="Combo";
+				displayName="Transport Type";
+				typeName="STRING";
+				defaultValue="'1'";
+				expression="_this setVariable ['_allowTransport', _value];";
+				class values
+				{
+					class transport { name="TRANSPORT"; value="1"; default=1; };
+					class transportspecial { name="TRANSPORT SPECIAL"; value="2"; };
+				};
+			};
+		};
+
+		class ModuleDescription: ModuleDescription
+		{
+			description="Land transport pool vehicle.";
+			sync[]={};
+		};
+	};
+
+	// ==========================================
+	// 14. HELICOPTER VEHICLE TYPE ASSIGNER MODULE
+	// ==========================================
+	class DNBT_Module_Type_AXH: Module_F
+	{
+		scope=2;
+		displayName="HELICOPTER";
+		author="DNBT";
+		category="DNBT_Aux_Types_MODULES";
+		function="DNBT_fnc_VarAssigner";
+		functionPriority=1; 
+		isGlobal=0;
+		isTriggerActivated=0;
+		isDisposable=1;
+
+		class Attributes: AttributesBase
+		{
+			class ModuleDescription: ModuleDescription 
+			{
+				control = "ModuleInfo";
+				property="DNBT_Module_Aux_Type_AXH_Val";
+				typeName="STRING";
+				defaultValue="'AXH'"; 
+				expression="_this setVariable ['_assignedType', _value, true];";
+			};
+
+			class AllowTransport_Attribute
+			{
+				property="DNBT_Module_Aux_Type_AXH_AllowTransport";
+				control="Combo";
+				displayName="Allow transport";
+				typeName="STRING";
+				defaultValue="'1'";
+				expression="_this setVariable ['_allowTransport', _value];";
+				class values
+				{
+					class none { name="NONE"; value="0"; };
+					class transport { name="TRANSPORT"; value="1"; default=1; };
+					class transportspecial { name="TRANSPORT SPECIAL"; value="2"; };
+				};
+			};
+
+			class HeliSize_Attribute
+			{
+				property = "DNBT_Module_Aux_Type_AXH_HeliSize";
+				control = "Combo";
+				displayName = "Helicopter Size";
+				description = "Used to scale necessary clear area for landing tasks";
+				tooltip = "Small: 10m, Medium: 15m, Large: 20m (radius)";
+				typeName = "STRING";
+				defaultValue = "'10'";
+				expression = "_this setVariable ['_heliSize',_value];";
+				class values
+				{
+					class small { name = "Small"; value = "10"; };
+					class medium { name = "Medium"; value = "15"; default = 1; };
+					class large { name = "Large"; value = "20"; };
+				};
+			};
+
+			class AllowCAS_Attribute
+			{
+				property="DNBT_Module_Aux_Type_AXH_AllowCAS";
+				control="Checkbox";
+				displayName="Allow CAS";
+				tooltip="Enable CAS (anti-infantry) missions";
+				typeName="NUMBER";
+				defaultValue="false";
+				expression="_this setVariable ['_allowCAS', _value];";
+			};
+
+			class AllowAT_Attribute
+			{
+				property="DNBT_Module_Aux_Type_AXH_AllowAT";
+				control="Checkbox";
+				displayName="Allow AT";
+				tooltip="Enable AT missions";
+				typeName="NUMBER";
+				defaultValue="false";
+				expression="_this setVariable ['_allowAT', _value];";
+			};
+
+			class AllowRecon_Attribute
+			{
+				property="DNBT_Module_Aux_Type_AXH_AllowRecon";
+				control="Checkbox";
+				displayName="Allow Recon";
+				tooltip="Enable recon missions";
+				typeName="NUMBER";
+				defaultValue="false";
+				expression="_this setVariable ['_allowRecon', _value];";
+			}
+		};
+
+		class ModuleDescription: ModuleDescription
+		{
+			description="Helicopter vehicle.";
 			sync[]={};
 		};
 	};
