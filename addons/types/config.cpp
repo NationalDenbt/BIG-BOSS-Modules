@@ -29,7 +29,8 @@ class CfgPatches
 		name="DNBT_Aux_Types";
 		units[]={
 			"DNBT_Module_Aux_Type_AXL",
-			"DNBT_Module_Aux_Type_AXH"
+			"DNBT_Module_Aux_Type_AXH",
+			"DNBT_Module_Aux_Type_VSP"
 		};
 		requiredVersion=1.0;
 		requiredAddons[]={"A3_Modules_F"};
@@ -622,6 +623,40 @@ class CfgVehicles
 		class ModuleDescription: ModuleDescription
 		{
 			description="Helicopter vehicle.";
+			sync[]={};
+		};
+	};
+
+	// ==========================================
+	// 12. VSP SUPPORT VEHICLE TYPE ASSIGNER MODULE
+	// ==========================================
+	class DNBT_Module_Type_VSP: Module_F
+	{
+		scope=2;
+		displayName="SUPPORT VEHICLE";
+		author="DNBT";
+		category="DNBT_Aux_Types_MODULES";
+		function="DNBT_fnc_VarAssigner";
+		functionPriority=1; 
+		isGlobal=0;
+		isTriggerActivated=0;
+		isDisposable=1;
+
+		class Attributes: AttributesBase
+		{
+			class ModuleDescription: ModuleDescription 
+			{
+				control = "ModuleInfo";
+				property="DNBT_Module_Aux_Type_VSP_Val";
+				typeName="STRING";
+				defaultValue="'VSP'"; 
+				expression="_this setVariable ['_assignedType', _value, true];";
+			};
+		};
+
+		class ModuleDescription: ModuleDescription
+		{
+			description="Support vehicle to repair/rearm other vehicles in the field.<br/><br/>Stamps the 'VAA' type tag variable onto all synchronized groups.";
 			sync[]={};
 		};
 	};
