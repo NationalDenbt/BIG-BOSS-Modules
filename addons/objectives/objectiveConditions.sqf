@@ -1,6 +1,9 @@
 params ["_trg", "_list"];
 
 private _logic = _trg getVariable ["DNBT_objModule", objNull];
+if (isNull _logic) exitWith { false };
+if !(_logic getVariable ["DNBT_obj_active", false]) exitWith { false };
+
 private _currentOwner = _logic getVariable ["DNBT_obj_control", civilian];
 
 private _westCount = { side _x == west && alive _x } count _list;

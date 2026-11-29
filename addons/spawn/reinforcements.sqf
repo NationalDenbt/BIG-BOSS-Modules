@@ -1,31 +1,31 @@
-//[Side, Strength (in number of groups per spawn from 1 to 10), Spawning Positions (as array of positions), Spawning Radius (In meters, recommended 100 to 700 depending on Strength. Minimum 10m.), Available Forces (number of groups), Faction, Threshold (from 0 to 1), Array of leaders for that side (example : [LeaderHQ,LeaderHQB,LeaderHQC]), Source object, Rejoining position]  spawn NR6_fnc_Reinforcements; 
-
-//Ex: [east,1,[(getpos RO1),(getpos RO2),(getpos RO3)],100,50,"LOP_TKA",1,[LeaderHQC,LeaderHQD]]  spawn NR6_fnc_Reinforcements; 
-//Ex (using custom faction): [west,1,[(getpos RB1),(getpos RB2)],100,30,"custom",1,[LeaderHQ,LeaderHQB],[['Hum_al_serg','Hum_al_corp','Hum_al_sold','Hum_al_sold','Hum_al_sold','Hum_al_corp','Hum_al_sold','Hum_al_snip','Hum_al_soldAT'],['Hum_al_serg','Hum_al_soldAT','Hum_al_soldAT','Hum_al_sold'],['C_mako1_al_F'],['MEOP_veh_kodiakArm_alliance']]] spawn NR6_fnc_Reinforcements;  
-
 private _logic = _this select 0;
 
-private _side = call compile (_logic getvariable "_side");
-private _rStrgt = _logic getvariable ["_rStrgt", 1];
-private _SpawnPos =  [getpos _logic];
+if (!isServer) exitWith {};
+
+private _side = call compile (_logic getVariable "_side");
+private _rStrgt = _logic getVariable ["_rStrgt", 1];
+private _SpawnPos = [getPos _logic];
 private _SpawnRadius = _logic getVariable ["_SpawnRadius", 300];
 private _ExtraArgs = _logic getVariable ["_ExtraArgs", ""];
 private _maxSpot = _logic getVariable ["_maxSpot", true];
 
-//get threshold for respawn module
+// Get threshold for respawn module
 private _threshold = -1;
 private _customBasePower = -1;
 
 if ((typeOf _logic) == "DNBT_RespawnForces_Module") then
 {
-    _threshold = _logic getVariable ["_threshold", true];
+    _threshold = _logic getVariable "_threshold";
     _customBasePower = _logic getVariable ["_customBasePower", -1];
 };
 
 // Read the mode checkbox integer choice
 private _spawnAllPoolsMode = _logic getVariable ["_spawnAllPools", true];
 
-private _compilerPools = _logic getVariable ["_CompilerPools", []];
+// Detect Objective modules synchronized directly to this spawn module
+private _syncedObjectives = (synchronizedObjects _logic) select {
+    typeOf _x == "DNBT_ModuleObjective"
+};
 
 // Helper function to execute spawning based on current setting
 private _fn_spawnPoolGroups = {
@@ -39,7 +39,7 @@ private _fn_spawnPoolGroups = {
     {
         if (_isRandomPool) then 
         {
-            //choose _numGroups random groups
+            // Choose _numGroups random groups
             if !(_targetPool isEqualTo []) then 
             {
                 private _pickedGroup = selectRandom _targetPool;
@@ -48,18 +48,18 @@ private _fn_spawnPoolGroups = {
         }
         else
         {
-            //spawn entire pool _numGroups times
+            // Spawn entire pool _numGroups times
             {
                 [_SpawnPos, _SpawnRadius, _side, _x, _maxSpot, _ExtraArgs] call SpawnRGroup;
             } 
             forEach _targetPool;
-        }
+        };
     };
 };
 
 // Main processing loop: determine target pools based on _spawnAllPoolsMode
 private _fn_processSpawns = {
-    params ["_compilerPools", "_spawnAllPoolsMode", "_SpawnPos", "_SpawnRadius", "_side", "_maxSpot", "_ExtraArgs", "_rStrgt"];
+    params ["_compilerPools", "_spawnAllPoolsMode", "_SpawnPos", "_SpawnRadius", "_side", "_maxSpot", "_ExtraArgs", "_rStrgt", "_fn_spawnPoolGroups"];
 
     if (_compilerPools isEqualTo []) exitWith {};
 
@@ -89,17 +89,42 @@ private _fn_processSpawns = {
 // ========================================================================
 if (_threshold < 0) exitWith 
 {
-    [_compilerPools, _spawnAllPoolsMode, _SpawnPos, _SpawnRadius, _side, _maxSpot, _ExtraArgs, _rStrgt] call _fn_processSpawns;
+    if (_syncedObjectives isEqualTo []) then 
+    {
+        // Not synchronized to any objective: defer briefly so Pool Compiler modules populate _CompilerPools first
+        [_logic, _spawnAllPoolsMode, _SpawnPos, _SpawnRadius, _side, _maxSpot, _ExtraArgs, _rStrgt, _fn_spawnPoolGroups, _fn_processSpawns] spawn {
+            params ["_logic", "_spawnAllPoolsMode", "_SpawnPos", "_SpawnRadius", "_side", "_maxSpot", "_ExtraArgs", "_rStrgt", "_fn_spawnPoolGroups", "_fn_processSpawns"];
+            sleep 0.1;
+            private _compilerPools = _logic getVariable ["_CompilerPools", []];
+            [_compilerPools, _spawnAllPoolsMode, _SpawnPos, _SpawnRadius, _side, _maxSpot, _ExtraArgs, _rStrgt, _fn_spawnPoolGroups] call _fn_processSpawns;
+        };
+    } 
+    else 
+    {
+        // Synchronized to objective(s): register event callback on each objective
+        private _spawnArgs = [_spawnAllPoolsMode, _SpawnPos, _SpawnRadius, _side, _maxSpot, _ExtraArgs, _rStrgt, _fn_spawnPoolGroups];
+
+        {
+            private _objLogic = _x;
+            private _handlers = _objLogic getVariable ["DNBT_ObjSpawnHandlers", []];
+            _handlers pushBack [_logic, _side, _fn_processSpawns, _spawnArgs, false];
+            _objLogic setVariable ["DNBT_ObjSpawnHandlers", _handlers];
+
+            // Fire immediately if this objective already initialized active & held by _side
+            [_objLogic] call DNBT_fnc_triggerObjectiveSpawns;
+        } forEach _syncedObjectives;
+    };
 };
 
 // ========================================================================
 // BRANCH B: RESPAWN FORCES MODULE (threshold >= 0)
 // ========================================================================
-private _thresholdPower = 0;
-private _sideIndex = -1;
+[_logic, _side, _threshold, _customBasePower, _spawnAllPoolsMode, _SpawnPos, _SpawnRadius, _maxSpot, _ExtraArgs, _rStrgt, _fn_spawnPoolGroups, _fn_processSpawns] spawn {
+    params ["_logic", "_side", "_threshold", "_customBasePower", "_spawnAllPoolsMode", "_SpawnPos", "_SpawnRadius", "_maxSpot", "_ExtraArgs", "_rStrgt", "_fn_spawnPoolGroups", "_fn_processSpawns"];
 
-if (_customBasePower < 0) then
-{
+    private _thresholdPower = 0;
+    private _sideIndex = -1;
+
     // Wait for total power to be initialized by the framework map/main script
     waitUntil { !isNil { missionNamespace getVariable "DNBT_SideBasePower" } };
 
@@ -111,36 +136,43 @@ if (_customBasePower < 0) then
         private _pSide = _x select 0;
         (_pSide == _side) || { (str _pSide) == (str _side) }
     };
-    
-    if (_sideIndex != -1) then {
-        private _sideData = _allBasePower select _sideIndex;
-        _thresholdPower = (_sideData select 1) * _threshold;
-    };
-}
-else
-{
-    _thresholdPower = _customBasePower * _threshold;
-};
 
-// Safely execute monitoring thread loop if power parameters are valid
-if (_thresholdPower > 0 && _sideIndex != -1) then
-{
-    while {true} do
+    if (_customBasePower < 0) then
+    {  
+        if (_sideIndex != -1) then {
+            private _sideData = _allBasePower select _sideIndex;
+            _thresholdPower = (_sideData select 1) * _threshold;
+        };
+    }
+    else
     {
-        sleep 30;
+        _thresholdPower = _customBasePower * _threshold;
+    };
 
-        private _sideCurrentPowerArray = missionNamespace getVariable ["DNBT_SideCurrentPower", []];
-        
-        diag_log format ["DNBT_SideCurrentPower: %1", _sideCurrentPowerArray];
+    // Safely execute monitoring thread loop if power parameters are valid
+    if (_thresholdPower >= 0 && _sideIndex != -1) then
+    {
+        while { !isNull _logic } do
+        {
+            sleep 30;
 
-        if (count _sideCurrentPowerArray > _sideIndex) then {
-            private _currentSideData = _sideCurrentPowerArray select _sideIndex;
-            private _sideCurrentPowerVal = _currentSideData select 1;
+            private _sideCurrentPowerArray = missionNamespace getVariable ["DNBT_SideCurrentPower", []];
+            
+            diag_log format ["DNBT_SideCurrentPower: %1", _sideCurrentPowerArray];
 
-            // Only trigger if power metrics have successfully computed real data (>= 0)
-            if (_sideCurrentPowerVal >= 0 && { _sideCurrentPowerVal <= _thresholdPower }) then
-            {
-                [_compilerPools, _spawnAllPoolsMode, _SpawnPos, _SpawnRadius, _side, _maxSpot, _ExtraArgs, _rStrgt] call _fn_processSpawns;
+            if (count _sideCurrentPowerArray > _sideIndex) then {
+                private _currentSideData = _sideCurrentPowerArray select _sideIndex;
+                private _sideCurrentPowerVal = _currentSideData select 1;
+
+                // Only trigger if power metrics have successfully computed real data (>= 0)
+                if (_sideCurrentPowerVal >= 0 && { _sideCurrentPowerVal <= _thresholdPower }) then
+                {
+                    private _compilerPools = _logic getVariable ["_CompilerPools", []];
+                    [_compilerPools, _spawnAllPoolsMode, _SpawnPos, _SpawnRadius, _side, _maxSpot, _ExtraArgs, _rStrgt, _fn_spawnPoolGroups] call _fn_processSpawns;
+
+                    // Wait one full AOR turn (120s) so newly spawned forces register in DNBT_SideCurrentPower before re-checking
+                    sleep 120;
+                };
             };
         };
     };

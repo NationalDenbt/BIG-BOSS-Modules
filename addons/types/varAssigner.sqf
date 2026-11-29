@@ -4,9 +4,11 @@
 private _logic = _this select 0;
 
 // Grab the pre-determined type string set by the specific module's config
-private _typeString = _logic getVariable ["_assignedType", "Empty"];
+private _baseTypeString = _logic getVariable ["_assignedType", "Empty"];
 
 {
+    private _typeString = _baseTypeString;
+
     // Case 1: The synchronized object is a vehicle
     if (_x isKindOf "AllVehicles" && !(_x isKindOf "Man")) then {
         

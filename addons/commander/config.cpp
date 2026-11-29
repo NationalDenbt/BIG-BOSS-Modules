@@ -69,6 +69,17 @@ class CfgVehicles
                 };
             };
 
+            class Commander1DefendOnly_Attribute
+            {
+                property = "DNBT_ModuleCommander1Settings_defendOnly";
+                control = "Checkbox";
+                displayName = "Defend Only";
+                tooltip = "When active, this commander can defend and retake objectives but cannot deep capture objectives to advance the frontline";
+                typeName = "NUMBER";
+                defaultValue = "false";
+                expression = "_this setVariable ['_defendOnly', _value];";
+            };
+
             class Commander1Flag_Attribute
             {
                 property = "DNBT_ModuleCommander1Settings_flag";
@@ -78,6 +89,17 @@ class CfgVehicles
                 typeName = "STRING";
                 defaultValue = "'\A3\Data_F\Flags\Flag_nato_CO.paa'";
                 expression = "_this setVariable ['_flag', _value];";
+            };
+
+            class Commander1ShowMarker_Attribute
+            {
+                property = "DNBT_ModuleCommander1Settings_showMarker";
+                control = "Checkbox";
+                displayName = "Show HQ Marker";
+                tooltip = "Display an HQ marker colored to the commander's side at the module location";
+                typeName = "NUMBER";
+                defaultValue = "true";
+                expression = "_this setVariable ['_showMarker', _value];";
             };
         };
     };
@@ -114,6 +136,17 @@ class CfgVehicles
                 };
             };
 
+            class Commander2DefendOnly_Attribute
+            {
+                property = "DNBT_Module2CommanderSettings_defendOnly";
+                control = "Checkbox";
+                displayName = "Defend Only";
+                tooltip = "When active, this commander can defend and retake objectives but cannot deep capture objectives to advance the frontline";
+                typeName = "NUMBER";
+                defaultValue = "false";
+                expression = "_this setVariable ['_defendOnly', _value];";
+            };
+
             class Commander2Flag_Attribute
             {
                 property = "DNBT_ModuleCommander2Settings_flag";
@@ -123,6 +156,17 @@ class CfgVehicles
                 typeName = "STRING";
                 defaultValue = "'\A3\Data_F\Flags\Flag_csat_CO.paa'";
                 expression = "_this setVariable ['_flag', _value];";
+            };
+
+            class Commander2ShowMarker_Attribute
+            {
+                property = "DNBT_Module2CommanderSettings_showMarker";
+                control = "Checkbox";
+                displayName = "Show HQ Marker";
+                tooltip = "Display an HQ marker colored to the commander's side at the module location";
+                typeName = "NUMBER";
+                defaultValue = "true";
+                expression = "_this setVariable ['_showMarker', _value];";
             };
         };
     };

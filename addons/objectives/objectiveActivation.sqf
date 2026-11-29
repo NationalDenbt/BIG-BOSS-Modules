@@ -2,7 +2,7 @@ params ["_trg", "_list"];
 
 private _logic = _trg getVariable ["DNBT_objModule", objNull];
 if (isNull _logic) exitWith {};
-
+if !(_logic getVariable ["DNBT_obj_active", false]) exitWith {};
 if (_logic getVariable ["DNBT_isCapturing", false]) exitWith {};
 
 private _pos = _trg getVariable ["DNBT_objPos", [0,0,0]];
@@ -26,7 +26,6 @@ if (count _presentSides == 1) then {
 
         _logic setVariable ["DNBT_isCapturing", true, true];
 
-        // Retrieve global capture time setting (default to 60 if undefined)
         private _globalSettings = missionNamespace getVariable ["DNBT_Objective_GlobalSettings", []];
         private _captureTime = if (count _globalSettings > 8) then { _globalSettings select 8 } else { 60 };
 
@@ -44,6 +43,11 @@ if (count _presentSides == 1) then {
                 sleep 1;
                 _elapsed = _elapsed + 1;
 
+                // Abort immediately if objective was deactivated by a frontline shift
+                if !(_logicObj getVariable ["DNBT_obj_active", false]) exitWith {
+                    _interrupted = true;
+                };
+
                 private _checkList = list _trgObj;
                 private _checkSides = [];
 
@@ -59,8 +63,11 @@ if (count _presentSides == 1) then {
             };
 
             if (!_interrupted) then {
-                // CAPTURE SUCCESS
+                // CAPTURE SUCCESS: Update owner and reset hold turn counter
                 _logicObj setVariable ["DNBT_obj_control", _cappingSide, true];
+                _logicObj setVariable ["DNBT_obj_holdTurns", 0, true];
+                _logicObj setVariable ["DNBT_obj_securedSide", civilian, true];
+                _logicObj setVariable ["DNBT_obj_lastTurnOwner", civilian, true];
 
                 private _mrk = _logicObj getVariable ["DNBT_obj_marker", ""];
                 if (_mrk != "") then {
@@ -92,9 +99,8 @@ if (count _presentSides == 1) then {
 
                 systemChat format ["[AOR] Objective at grid %1 captured by %2!", mapGridPosition _objectivePos, _cappingSide];
             } else {
-                // CAPTURE INTERRUPTED -> Instantly reset flag to top for current owner
                 if (!isNull _pole) then {
-                    _pole animateSource ["Flag_source", 1, true]; // true = instant phase snap
+                    _pole animateSource ["Flag_source", 1, true];
                 };
             };
 

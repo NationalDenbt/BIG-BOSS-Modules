@@ -4,7 +4,8 @@ class CfgPatches
     {
         units[] = {
             "DNBT_ModuleObjective",
-            "DNBT_ModuleObjectiveSettings"
+            "DNBT_ModuleObjectiveSettings",
+            "DNBT_ModuleObjectiveGeometrySettings"
         };
         requiredVersion = 1.0;
         requiredAddons[] = {"A3_Modules_F", "3DEN"};
@@ -38,14 +39,25 @@ class CfgFunctions
                 file = "\objectives\objectiveSettings.sqf"; 
             };
 
+            class objectiveGeometrySettings
+            {
+                file = "\objectives\objectiveGeometrySettings.sqf";
+            };
+
             class objectiveConditions
             {
-                file = "\objectives\objectiveConditions.sqf"
+                file = "\objectives\objectiveConditions.sqf";
             };
 
             class objectiveActivation
             {
-                file = "\objectives\objectiveActivation.sqf"
+                file = "\objectives\objectiveActivation.sqf";
+            };
+
+            class buildObjectiveGraph
+            {
+                file = "\objectives\buildObjectiveGraph.sqf";
+                postInit = 1;
             };
         };
     };
@@ -114,14 +126,67 @@ class CfgVehicles
     };
 
     // ==========================================
-	// 2. GLOBAL OBJECTIVE SETTINGS MODULE
-	// ==========================================
+    // 2. OBJECTIVE SETTINGS MODULE (CAPTURE & FRONTLINE RULES)
+    // ==========================================
     class DNBT_ModuleObjectiveSettings: Module_F
     {
         scope = 2; 
         displayName = "DNBT Objective Settings";
         category = "DNBT_Objective_MODULES";
         function = "DNBT_fnc_objectiveSettings";
+        functionPriority = 1; 
+        isGlobal = 1; 
+        isTriggerActivated = 0;
+        isDisposable = 0;
+
+        class Attributes
+        {
+            class CaptureTime_Attribute
+            {
+                property="DNBT_Objective_CaptureTime";
+                control="Edit";
+                displayName="Capture Time (seconds)";
+                typeName="NUMBER";
+                defaultValue="60";
+                expression="_this setVariable ['_CaptureTime', _value];";
+            };
+            class HoldTurns_Attribute
+            {
+                property = "DNBT_Objective_HoldTurns";
+                control = "Edit";
+                displayName = "Hold Turns to Advance Frontline";
+                tooltip = "Consecutive turns an active objective must be held before deactivating and advancing to the next objective.";
+                typeName = "NUMBER";
+                defaultValue = "3";
+                expression = "_this setVariable ['_HoldTurns', _value];";
+            };
+            class ActivationMode_Attribute
+            {
+                property = "DNBT_Objective_ActivationMode";
+                control = "Combo";
+                displayName = "Path Merge Requirement";
+                tooltip = "Controls whether ANY or ALL connected prerequisite objectives must be held before unlocking the next objective.";
+                typeName = "STRING";
+                defaultValue = "'ANY'";
+                expression = "_this setVariable ['_ActivationMode', _value];";
+                class values
+                {
+                    class any { name = "ANY Connected Objective (OR)"; value = "ANY"; default = 1; };
+                    class all { name = "ALL Connected Objectives (AND)"; value = "ALL"; };
+                };
+            };
+        };
+    };
+
+    // ==========================================
+    // 3. OBJECTIVE GEOMETRY SETTINGS MODULE (ZONES & DEBUG)
+    // ==========================================
+    class DNBT_ModuleObjectiveGeometrySettings: Module_F
+    {
+        scope = 2; 
+        displayName = "DNBT Objective Geometry Settings";
+        category = "DNBT_Objective_MODULES";
+        function = "DNBT_fnc_objectiveGeometrySettings";
         functionPriority = 1; 
         isGlobal = 1; 
         isTriggerActivated = 0;
@@ -137,15 +202,6 @@ class CfgVehicles
                 typeName="NUMBER";
                 defaultValue="100";
                 expression="_this setVariable ['_RadiusObjectivePoint', _value];";
-            };  
-            class CaptureTime_Attribute
-            {
-                property="DNBT_Objective_CaptureTime";
-                control="Edit";
-                displayName="Capture Time (seconds)";
-                typeName="NUMBER";
-                defaultValue="60";
-                expression="_this setVariable ['_CaptureTime', _value];";
             };
             class WidthObjectiveCentre_Attribute
             {

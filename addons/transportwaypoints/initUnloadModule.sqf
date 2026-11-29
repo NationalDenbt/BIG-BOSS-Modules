@@ -1,26 +1,40 @@
 private _logic = _this select 0;
 
-private _side = call compile (_logic getvariable "_side");
-private _pos =  getposATL _logic;
+private _side = call compile (_logic getVariable "_side");
+private _pos = getPosATL _logic;
+
+private _syncedObjects = synchronizedObjects _logic;
 
 // Find the FIRST synchronized Intermediate Waypoint Module (ignore any extras)
 private _intermediatePoint = [];
-private _syncedObjects = synchronizedObjects _logic;
 private _wpIndex = _syncedObjects findIf { typeOf _x == "DNBT_ModuleIntermediateWaypoint" };
-
 if (_wpIndex != -1) then {
     _intermediatePoint = getPosATL (_syncedObjects select _wpIndex);
 };
 
-private _unloadDataBlock = [_pos, _intermediatePoint];
+// Find synchronized Objective module (any synced Logic other than Intermediate Waypoint or another Unload Position)
+private _linkedObjPos = [];
+private _objIndex = _syncedObjects findIf {
+    private _t = typeOf _x;
+    (_t != "DNBT_ModuleIntermediateWaypoint") && { _t != "DNBT_ModuleUnloadPosition" } && { _x isKindOf "Logic" }
+};
+if (_objIndex != -1) then {
+    _linkedObjPos = getPosATL (_syncedObjects select _objIndex);
+};
 
-// 2. Initialize the global thread-safe tracker array if it does not yet exist
+// Unique identifier derived from the module object's network ID
+private _uid = netId _logic;
+if (_uid == "") then { _uid = format ["%1_%2", _pos select 0, _pos select 1]; };
+
+private _unloadDataBlock = [_pos, _intermediatePoint, _linkedObjPos, _uid];
+
+// Initialize the global thread-safe tracker array if it does not yet exist
 if (isNil "DNBT_DynamicUnloadPoints") then {
     // Structure: [ [WEST DataBlocks], [EAST DataBlocks], [RESISTANCE DataBlocks] ]
     missionNamespace setVariable ["DNBT_DynamicUnloadPoints", [[], [], []], true];
 };
 
-// 3. Match the internal side configuration string to its array index
+// Match the internal side configuration string to its array index
 private _index = switch (_side) do 
 {
     case west:       { 0 };
@@ -40,26 +54,38 @@ missionNamespace setVariable ["DNBT_DynamicUnloadPoints", _currentPoints, true];
 
 // ==================== VISUAL DEBUG MARKER GENERATION ====================
 
-// Fetch debug setting (index 7 from Global Settings, fallback to 1 if unset)
-//private _globalSettings = missionNamespace getVariable ["DNBT_Objective_GlobalSettings", []];
-//private _debugMode = if (count _globalSettings > 7) then { _globalSettings select 7 } else { 1 };
-
 private _debugMode = 1;
 
 if (_debugMode > 0) then 
 {
     private _sideColor = [_side, true] call BIS_fnc_sideColor;
-    
-    // Unique identifier derived from the module object's network ID
-    private _uid = netId _logic;
-    if (_uid == "") then { _uid = format ["%1_%2", _pos select 0, _pos select 1]; };
 
-    // 1. Draw Circle Marker at Module Unload Point
-    private _circleMarker = createMarker [format ["mrk_aor_unload_circle_%1", _uid], _pos];
-    _circleMarker setMarkerShape "ELLIPSE";
-    _circleMarker setMarkerSize [100, 100];
-    _circleMarker setMarkerColor _sideColor;
-    _circleMarker setMarkerBrush "Border";
+    // 1. Draw Connecting Line Marker from Unload Point to Synchronized Objective (if linked)
+    if (count _linkedObjPos > 0) then 
+    {
+        private _objMidPoint = [
+            ((_pos select 0) + (_linkedObjPos select 0)) / 2,
+            ((_pos select 1) + (_linkedObjPos select 1)) / 2,
+            0
+        ];
+
+        private _objDistance = _pos distance2D _linkedObjPos;
+        private _objDir = _pos getDir _linkedObjPos;
+
+        private _objLineMarker = createMarker [format ["mrk_aor_unload_objline_%1", _uid], _objMidPoint];
+        _objLineMarker setMarkerShape "RECTANGLE";
+        _objLineMarker setMarkerSize [5, _objDistance / 2];
+        _objLineMarker setMarkerDir _objDir;
+        _objLineMarker setMarkerColor _sideColor;
+        _objLineMarker setMarkerBrush "Solid";
+    }
+    else
+    {
+        // Fallback dot if unload point is not synced to any objective
+        private _dotMarker = createMarker [format ["mrk_aor_unload_dot_%1", _uid], _pos];
+        _dotMarker setMarkerType "mil_dot";
+        _dotMarker setMarkerColor _sideColor;
+    };
 
     // 2. Draw Connecting Line Marker to Intermediate Point (if linked)
     if (count _intermediatePoint > 0) then 

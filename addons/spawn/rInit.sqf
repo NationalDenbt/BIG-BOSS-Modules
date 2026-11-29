@@ -38,7 +38,7 @@ SpawnRGroup = {
             {_SelGroup set [_foreachindex,[_x,[],[],[]]]} foreach _SelGroup;
         };
 
-        _selectedPos = ([_selectedPos, 0, _SpawnRadius, 10, 0, 20, 0, [], [_selectedPos]] call BIS_fnc_findSafePos);
+        _selectedPos = ([_selectedPos, 0, _SpawnRadius, 10, 0, 20, 0, [], [_selectedPos, _selectedPos]] call BIS_fnc_findSafePos);
         _grp = createGroup _side;
 
         {
@@ -65,12 +65,12 @@ SpawnRGroup = {
         } forEach _SelGroup;
 
     } else {
-        _grp = [([_selectedPos,0,_SpawnRadius,10] call BIS_fnc_findSafePos),_side,_Pool] call BIS_fnc_spawnGroup;
+        private _safePos = [_selectedPos, 0, _SpawnRadius, 10, 0, 20, 0, [], [_selectedPos, _selectedPos]] call BIS_fnc_findSafePos;
+        _grp = [_safePos, _side, _Pool] call BIS_fnc_spawnGroup;
     }; 
         
     if !(isNull _grp) then {
         _grp deleteGroupWhenEmpty true;
-
         _grp setVariable ["DNBT_GroupType", _assignedType, true];
 
         // Apply maximized spotting changes if checkbox is active
@@ -84,22 +84,101 @@ SpawnRGroup = {
         // Apply helicopter auxiliary variables if it's a helicopter group type
         if (_assignedType in ["TPH", "STH"]) then {
 
+            private _rtbPos = [_selectedPos select 0, _selectedPos select 1, 0];
+            private _rtbPad = "Land_HelipadEmpty_F" createVehicle _rtbPos;
+            _grp setVariable ["DNBT_RTBHeli", [_rtbPos, _rtbPad], true];
             _grp setVariable ["DNBT_HeliData", _heliData, true];
-            
-            // Stamp the underlying vehicle object(s) as well for easy script queries
-            {
-                private _veh = vehicle _x;
+            _grp setVariable ["DNBT_AssetAvailable", true, true];
 
-                _veh setVariable ["DNBT_HeliData", _heliData, true];
-            }
-            forEach (units _grp);
+            // Collect unique vehicles and stamp once
+            private _grpVehicles = [];
+            {
+                if (vehicle _x != _x) then { _grpVehicles pushBackUnique (vehicle _x); };
+            } forEach (units _grp);
+
+            {
+                _x setVariable ["DNBT_RTBHeli", [_rtbPos, _rtbPad], true];
+                _x setVariable ["DNBT_HeliData", _heliData, true];
+            } forEach _grpVehicles;
+
+            // Event handler to promote other crew if pilot is killed
+            {
+                _x addEventHandler ["Killed", {
+                    params ["_unit"];
+                    private _grp = group _unit;
+                    private _aliveCrew = (units _grp) select { alive _x && { _x != _unit } };
+                    if (_aliveCrew isEqualTo []) exitWith {};
+
+                    private _newPilot = _aliveCrew select 0;
+                    _grp selectLeader _newPilot;
+
+                    // Find the helicopter via current seat or vehicle assignment
+                    private _veh = objectParent _unit;
+                    if (isNull _veh) then { _veh = assignedVehicle _unit; };
+                    if (isNull _veh) then { _veh = objectParent _newPilot; };
+                    if (isNull _veh) then { _veh = assignedVehicle _newPilot; };
+
+                    if (!isNull _veh && { alive _veh } && { canMove _veh } && { !alive (driver _veh) || { isNull (driver _veh) } }) then {
+                        unassignVehicle _newPilot;
+                        moveOut _newPilot;
+                        _newPilot assignAsDriver _veh;
+                        _newPilot moveInDriver _veh;
+                    };
+                }];
+            } forEach (units _grp);
+
+        }
+        else
+        {
+            if (_assignedType in ["TPL", "STL"]) then {
+                private _rtbPos = [_selectedPos select 0, _selectedPos select 1, 0];
+                _grp setVariable ["DNBT_RTBLand", _rtbPos, true];
+            };
         };
 
-        if not (isNil "_ExtraArgs") then 
-        {
-            if (_ExtraArgs != "") then { (leader _grp) call compile _ExtraArgs; };
+        if (!isNil "_ExtraArgs") then {
+            if (_ExtraArgs isEqualType "" && { _ExtraArgs != "" }) then {
+                (leader _grp) call compile _ExtraArgs;
+            } else {
+                if (_ExtraArgs isEqualType {}) then {
+                    (leader _grp) call _ExtraArgs;
+                };
+            };
         };
     };
 
     _grp;
+};
+
+DNBT_fnc_triggerObjectiveSpawns = {
+    params ["_objLogic"];
+    if (isNull _objLogic) exitWith {};
+
+    private _isActive = _objLogic getVariable ["DNBT_obj_active", false];
+    private _ctrlSide = _objLogic getVariable ["DNBT_obj_control", civilian];
+    private _handlers = _objLogic getVariable ["DNBT_ObjSpawnHandlers", []];
+
+    {
+        private _spawnLogic = _x select 0;
+        private _targetSide = _x select 1;
+        private _spawnCode  = _x select 2;
+        private _spawnArgs  = _x select 3;
+        private _fired      = _x select 4;
+
+        if (!isNull _spawnLogic) then {
+            if (!_isActive) then {
+                // Objective is inactive: re-arm so it can fire if reactivated later
+                if (_fired) then {
+                    _x set [4, false];
+                };
+            } else {
+                // Objective is active: fire synchronously once if unlocked and held by _targetSide
+                if (!_fired && { _ctrlSide == _targetSide }) then {
+                    _x set [4, true];
+                    private _pools = _spawnLogic getVariable ["_CompilerPools", []];
+                    ([_pools] + _spawnArgs) call _spawnCode;
+                };
+            };
+        };
+    } forEach _handlers;
 };
