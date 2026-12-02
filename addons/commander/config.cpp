@@ -47,7 +47,7 @@ class CfgVehicles
         category = "DNBT_Commander_MODULES";
         function = "DNBT_fnc_initCommanderModule";
         functionPriority = 1; 
-        isGlobal = 1; 
+        isGlobal = 0; 
         isTriggerActivated = 0;
         isDisposable = 0;
 
@@ -69,6 +69,17 @@ class CfgVehicles
                 };
             };
 
+            class Commander1ShowDeployTracking_Attribute
+            {
+                property = "DNBT_ModuleCommander1Settings_showDeployTracking";
+                control = "Checkbox";
+                displayName = "Show Deployment Tracking";
+                tooltip = "Display debug deployment markers for squads commanded by Commander 1";
+                typeName = "NUMBER";
+                defaultValue = "true";
+                expression = "_this setVariable ['_showDeployTracking', _value];";
+            };
+
             class Commander1DefendOnly_Attribute
             {
                 property = "DNBT_ModuleCommander1Settings_defendOnly";
@@ -80,17 +91,6 @@ class CfgVehicles
                 expression = "_this setVariable ['_defendOnly', _value];";
             };
 
-            class Commander1Flag_Attribute
-            {
-                property = "DNBT_ModuleCommander1Settings_flag";
-                control = "FlagTexture";
-                displayName = "Commander Flag";
-                tooltip = "Select the flag for the commander";
-                typeName = "STRING";
-                defaultValue = "'\A3\Data_F\Flags\Flag_nato_CO.paa'";
-                expression = "_this setVariable ['_flag', _value];";
-            };
-
             class Commander1ShowMarker_Attribute
             {
                 property = "DNBT_ModuleCommander1Settings_showMarker";
@@ -100,6 +100,17 @@ class CfgVehicles
                 typeName = "NUMBER";
                 defaultValue = "true";
                 expression = "_this setVariable ['_showMarker', _value];";
+            };
+
+            class Commander1Flag_Attribute
+            {
+                property = "DNBT_ModuleCommander1Settings_flag";
+                control = "FlagTexture";
+                displayName = "Commander Flag";
+                tooltip = "Select the flag for the commander";
+                typeName = "STRING";
+                defaultValue = "'\A3\Data_F\Flags\Flag_nato_CO.paa'";
+                expression = "_this setVariable ['_flag', _value];";
             };
         };
     };
@@ -114,7 +125,7 @@ class CfgVehicles
         category = "DNBT_Commander_MODULES";
         function = "DNBT_fnc_initCommanderModule";
         functionPriority = 1; 
-        isGlobal = 1; 
+        isGlobal = 0; 
         isTriggerActivated = 0;
         isDisposable = 0;
 
@@ -136,6 +147,17 @@ class CfgVehicles
                 };
             };
 
+            class Commander2ShowDeployTracking_Attribute
+            {
+                property = "DNBT_Module2CommanderSettings_showDeployTracking";
+                control = "Checkbox";
+                displayName = "Show Deployment Tracking";
+                tooltip = "Display debug deployment markers for squads commanded by Commander 2";
+                typeName = "NUMBER";
+                defaultValue = "true";
+                expression = "_this setVariable ['_showDeployTracking', _value];";
+            };
+
             class Commander2DefendOnly_Attribute
             {
                 property = "DNBT_Module2CommanderSettings_defendOnly";
@@ -147,17 +169,6 @@ class CfgVehicles
                 expression = "_this setVariable ['_defendOnly', _value];";
             };
 
-            class Commander2Flag_Attribute
-            {
-                property = "DNBT_ModuleCommander2Settings_flag";
-                control = "FlagTexture";
-                displayName = "Commander Flag";
-                tooltip = "Select the flag for the commander";
-                typeName = "STRING";
-                defaultValue = "'\A3\Data_F\Flags\Flag_csat_CO.paa'";
-                expression = "_this setVariable ['_flag', _value];";
-            };
-
             class Commander2ShowMarker_Attribute
             {
                 property = "DNBT_Module2CommanderSettings_showMarker";
@@ -167,6 +178,17 @@ class CfgVehicles
                 typeName = "NUMBER";
                 defaultValue = "true";
                 expression = "_this setVariable ['_showMarker', _value];";
+            };
+
+            class Commander2Flag_Attribute
+            {
+                property = "DNBT_ModuleCommander2Settings_flag";
+                control = "FlagTexture";
+                displayName = "Commander Flag";
+                tooltip = "Select the flag for the commander";
+                typeName = "STRING";
+                defaultValue = "'\A3\Data_F\Flags\Flag_csat_CO.paa'";
+                expression = "_this setVariable ['_flag', _value];";
             };
         };
     };

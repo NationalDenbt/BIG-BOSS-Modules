@@ -49,7 +49,7 @@ if (_allAvailableGroups isEqualTo []) exitWith {
 
 private _trackedGroups = [];
 
-// Helper to check if a group is operational (requires all vehicles in multi-vehicle groups to be dead/immobilized before failing)
+// Helper to check if a group is operational (requires all vehicles in multi-vehicle groups to be dead/immobilized/abandoned before failing)
 private _fn_isGroupOperational = {
     params ["_grp"];
     if (isNull _grp) exitWith { false };
@@ -58,11 +58,11 @@ private _fn_isGroupOperational = {
 
     // Fetch all vehicles linked to this group
     private _groupVehicles = [_grp, true] call BIS_fnc_groupVehicles;
-    if (!isNil "_groupVehicles" && {count _groupVehicles > 0}) then {
+    if ((_grp getVariable ["DNBT_IsVehicleAsset", false]) || { !isNil "_groupVehicles" && { count _groupVehicles > 0 } }) then {
         // Count how many vehicles are still operational (alive, low damage, can move)
         private _operationalVehiclesCount = { alive _x && {damage _x < 0.9} && {canMove _x} } count _groupVehicles;
         
-        // If the count is 0, ALL vehicles in the group are destroyed or immobilized
+        // If the count is 0, ALL vehicles in the group are destroyed, immobilized, or abandoned
         if (_operationalVehiclesCount == 0) exitWith { false };
     };
 
@@ -74,6 +74,9 @@ while { count _trackedGroups < _targetCount && !(_allAvailableGroups isEqualTo [
     private _template = selectRandom _allAvailableGroups;
     private _newGrp = [_SpawnPos, _SpawnRadius, _side, _template, _maxSpot, _ExtraArgs] call SpawnRGroup;
     if (!isNil "_newGrp" && { !isNull _newGrp }) then {
+        if (count ([_newGrp, true] call BIS_fnc_groupVehicles) > 0) then {
+            _newGrp setVariable ["DNBT_IsVehicleAsset", true];
+        };
         _trackedGroups pushBack _newGrp;
     };
     sleep 0.5;
@@ -100,6 +103,9 @@ while {true} do {
             private _template = selectRandom _allAvailableGroups;
             private _newGrp = [_SpawnPos, _SpawnRadius, _side, _template, _maxSpot, _ExtraArgs] call SpawnRGroup;
             if (!isNil "_newGrp" && { !isNull _newGrp }) then {
+                if (count ([_newGrp, true] call BIS_fnc_groupVehicles) > 0) then {
+                    _newGrp setVariable ["DNBT_IsVehicleAsset", true];
+                };
                 _trackedGroups pushBack _newGrp;
             };
             sleep 0.5;

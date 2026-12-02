@@ -126,7 +126,6 @@ SpawnRGroup = {
                     };
                 }];
             } forEach (units _grp);
-
         }
         else
         {

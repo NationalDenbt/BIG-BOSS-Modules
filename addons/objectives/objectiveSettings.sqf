@@ -1,3 +1,5 @@
+if (!isServer) exitWith {};
+
 private _logic = _this select 0;
 
 private _captureTime    = _logic getVariable ["_CaptureTime", 60];

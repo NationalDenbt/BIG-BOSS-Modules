@@ -2,7 +2,7 @@ class CfgPatches
 {
     class DNBT_Unload_Module
     {
-        units[] = {"DNBT_ModuleUnloadPosition"};
+        units[] = {"DNBT_ModuleUnloadPosition", "DNBT_ModuleIntermediateWaypoint"};
         requiredVersion = 1.0;
         requiredAddons[] = {"A3_Modules_F", "3DEN"};
     };
@@ -43,7 +43,7 @@ class CfgVehicles
         category = "DNBT_Commander_MODULES";
         function = "DNBT_fnc_initUnloadModule";
         functionPriority = 2; 
-        isGlobal = 1; 
+        isGlobal = 0; 
         isTriggerActivated = 0;
         isDisposable = 0;
 
@@ -75,7 +75,7 @@ class CfgVehicles
         description = "Sync this module to a DNBT Unload Position module to create an intermediate route step.";
         category = "DNBT_Commander_MODULES";
         function = ""; 
-        isGlobal = 1;
+        isGlobal = 0;
         isTriggerActivated = 0;
         isDisposable = 0;
     };

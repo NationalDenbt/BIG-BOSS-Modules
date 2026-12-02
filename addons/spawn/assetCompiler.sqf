@@ -108,43 +108,42 @@ private _numGroups = _logic getVariable ["_numGroups", 1];
     } forEach (units _currentGrp);
 
     {
-        private _crewGear = [];
-        private _crewClasses = [];
-        private _pylons = [];
-        private _hasPlayerInCrew = false;
+        if ((_x in _PlayerVehicles) || { ((crew _x) findIf { isPlayer _x }) != -1 }) then {
+            _containsPlayer = true;
+            _PlayerVehicles pushBackUnique _x;
 
-        {
-            if (isPlayer _x) then {
-                _containsPlayer = true;
-                _hasPlayerInCrew = true;
-                _PlayerLoadout = getUnitLoadout _x;
-                _playerIsLeader = (_origLeader == _x);
-            } else {
+            // Record non-player AI co-crew as infantry so they board _newVeh without spawning a duplicate vehicle
+            {
+                if (!isPlayer _x) then {
+                    _GUnits pushBack [(typeOf _x), getUnitLoadout _x];
+                };
+            } forEach (crew _x);
+        } else {
+            private _crewGear = [];
+            private _crewClasses = [];
+            private _pylons = [];
+
+            {
                 _crewGear pushBack (getUnitLoadout _x);
                 _crewClasses pushBack (typeOf _x);
-            };
-        } forEach (crew _x);
+            } forEach (crew _x);
 
-        _pylons = getPylonMagazines _x;
+            _pylons = getPylonMagazines _x;
 
-        _civFact pushBackUnique (faction _x);
-        _civVeh pushBack (typeOf _x);
+            _civFact pushBackUnique (faction _x);
+            _civVeh pushBack (typeOf _x);
 
-        _GUnits pushBack [(typeOf _x), _crewGear, _crewClasses, _pylons];
-
-        if (_hasPlayerInCrew) then {
-            _PlayerVehicles pushBackUnique _x;
+            _GUnits pushBack [(typeOf _x), _crewGear, _crewClasses, _pylons];
         };
-
     } forEach _Vehicles;
 
     if (_containsPlayer) then 
     {
-        // Save loadout template for redeployment, but do not add to general pools
-        _PlayerGroupPool = [_GUnits, _grpType];
-        _PlayerGroupType = _grpType;
+        // Tag as "PLAYER" so AOR.sqf (getInputForces) never absorbs the player's squad as an AI group
+        _PlayerGroupPool = [_GUnits, "PLAYER"];
+        _PlayerGroupType = "PLAYER";
     } 
-    else 
+    else
     {
         //get extra info for heli groups
         private _groupComp = [_GUnits, _grpType];

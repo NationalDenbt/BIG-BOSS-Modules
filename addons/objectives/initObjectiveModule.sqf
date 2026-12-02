@@ -111,7 +111,7 @@ _logic setVariable ["DNBT_obj_marker", _markerName, true];
 // ==================== 5. CAPTURE TRIGGER GENERATION (INITIALLY LOCKED) ====================
 
 private _trg = createTrigger ["EmptyDetector", _pos, false];
-_trg setTriggerArea [_radius, _radius, 0, false];
+_trg setTriggerArea [_radius, _radius, 0, false, 50];
 _trg setTriggerActivation ["ANY", "PRESENT", true];
 _trg enableSimulation false;
 

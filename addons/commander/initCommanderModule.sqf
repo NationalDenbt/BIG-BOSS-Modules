@@ -7,8 +7,9 @@ private _logic = _this select 0;
 private _sideRaw = _logic getVariable ["_side", "west"];
 private _side = call compile _sideRaw;
 private _flag = _logic getVariable "_flag";
+private _showDeployTracking = _logic getVariable "_showDeployTracking";
 private _showMarker = _logic getVariable "_showMarker";
-private _defendOnly = _logic getVariable ["_defendOnly", false];
+private _defendOnly = _logic getVariable "_defendOnly";
 if (_defendOnly isEqualType 0) then { _defendOnly = (_defendOnly == 1); };
 private _pos = getPosATL _logic;
 
@@ -16,6 +17,7 @@ private _pos = getPosATL _logic;
 _logic setVariable ["DNBT_CommanderSide", _side, true];
 _logic setVariable ["DNBT_CommanderFlag", _flag, true];
 _logic setVariable ["DNBT_CommanderDefendOnly", _defendOnly, true];
+_logic setVariable ["DNBT_CommanderShowDeployTracking", _showDeployTracking, true];
 
 // ==================== GLOBAL COMMANDER SIDES TRACKING ====================
 
@@ -24,12 +26,12 @@ private _moduleType = typeOf _logic;
 private _cmdTag = "Cmd";
 
 if (_moduleType == "DNBT_ModuleCommander1") then {
-    _currentInfo set [0, [_side, _pos, _flag, _defendOnly]];
+    _currentInfo set [0, [_side, _pos, _flag, _defendOnly, _showDeployTracking]];
     _cmdTag = "Cmd1";
 };
 
 if (_moduleType == "DNBT_ModuleCommander2") then {
-    _currentInfo set [1, [_side, _pos, _flag, _defendOnly]];
+    _currentInfo set [1, [_side, _pos, _flag, _defendOnly, _showDeployTracking]];
     _cmdTag = "Cmd2";
 };
 

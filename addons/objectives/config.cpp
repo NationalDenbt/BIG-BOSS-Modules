@@ -77,7 +77,7 @@ class CfgVehicles
         category = "DNBT_Objective_MODULES";
         function = "DNBT_fnc_initObjectiveModule";
         functionPriority = 2; 
-        isGlobal = 1; 
+        isGlobal = 0; 
         isTriggerActivated = 0;
         isDisposable = 0;
 
@@ -135,7 +135,7 @@ class CfgVehicles
         category = "DNBT_Objective_MODULES";
         function = "DNBT_fnc_objectiveSettings";
         functionPriority = 1; 
-        isGlobal = 1; 
+        isGlobal = 0; 
         isTriggerActivated = 0;
         isDisposable = 0;
 
@@ -188,7 +188,7 @@ class CfgVehicles
         category = "DNBT_Objective_MODULES";
         function = "DNBT_fnc_objectiveGeometrySettings";
         functionPriority = 1; 
-        isGlobal = 1; 
+        isGlobal = 0; 
         isTriggerActivated = 0;
         isDisposable = 0;
 

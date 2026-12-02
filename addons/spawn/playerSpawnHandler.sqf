@@ -190,6 +190,7 @@ player addEventHandler ["HandleDamage", {
             };
 
             // --- C. PLAYER & VEHICLE RESTORATION / TELEPORT ---
+            private _newVeh = objNull;
             if !(_playerVehData isEqualTo []) then {
                 private _vehInfo    = _playerVehData select 0;
                 private _vehClass   = _vehInfo select 0;
@@ -204,7 +205,7 @@ player addEventHandler ["HandleDamage", {
                 };
 
                 // Respawn vehicle at module position
-                private _newVeh = createVehicle [_vehClass, _modulePos, [], 0, "CAN_COLLIDE"];
+                _newVeh = createVehicle [_vehClass, _modulePos, [], 0, "CAN_COLLIDE"];
                 _newVeh setDir _moduleDir;
 
                 // Restore pylons
@@ -254,12 +255,25 @@ player addEventHandler ["HandleDamage", {
                 _oldGrp selectLeader (_survivingAI select 0);
             };
 
-            // 2. Spawn fresh group at base using SpawnRGroup
-            private _newGrp = [_SpawnPos, _SpawnRadius, _side, _playerGroupPool, _maxSpot, _ExtraArgs] call SpawnRGroup;
+            // 2. Spawn fresh group at base using SpawnRGroup (or create empty group if player was solo)
+            private _newGrp = if (!(_playerGroupPool isEqualTo []) && { !((_playerGroupPool select 0) isEqualTo []) }) then {
+                [_SpawnPos, _SpawnRadius, _side, _playerGroupPool, _maxSpot, _ExtraArgs] call SpawnRGroup
+            } else {
+                createGroup _side
+            };
 
             if (!isNil "_newGrp" && { !isNull _newGrp }) then {
                 private _playerIsLeader = _logic getVariable ["DNBT_PlayerIsLeader", true];
                 private _aiLeaderCandidate = leader _newGrp;
+
+                // Seat AI co-crew into _newVeh if player respawned in a vehicle
+                if (!isNull _newVeh) then {
+                    {
+                        if (!isPlayer _x && { alive _x }) then {
+                            _x moveInAny _newVeh;
+                        };
+                    } forEach (units _newGrp);
+                };
 
                 // Move player into the new group
                 [player] joinSilent _newGrp;

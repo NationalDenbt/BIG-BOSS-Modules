@@ -12,12 +12,9 @@ if (_wpIndex != -1) then {
     _intermediatePoint = getPosATL (_syncedObjects select _wpIndex);
 };
 
-// Find synchronized Objective module (any synced Logic other than Intermediate Waypoint or another Unload Position)
+// Find synchronized Objective module
 private _linkedObjPos = [];
-private _objIndex = _syncedObjects findIf {
-    private _t = typeOf _x;
-    (_t != "DNBT_ModuleIntermediateWaypoint") && { _t != "DNBT_ModuleUnloadPosition" } && { _x isKindOf "Logic" }
-};
+private _objIndex = _syncedObjects findIf { typeOf _x == "DNBT_ModuleObjective" };
 if (_objIndex != -1) then {
     _linkedObjPos = getPosATL (_syncedObjects select _objIndex);
 };

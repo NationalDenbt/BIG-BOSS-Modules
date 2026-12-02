@@ -23,14 +23,14 @@ class CfgPatches
 		version="4.02";
 		weapons[]={};
 	};
-	class DNBT_Aux_Types
+	class DNBT_Types_Aux
 	{
 		author="DNBT";
-		name="DNBT_Aux_Types";
+		name="DNBT_Types_Aux";
 		units[]={
-			"DNBT_Module_Aux_Type_AXL",
-			"DNBT_Module_Aux_Type_AXH",
-			"DNBT_Module_Aux_Type_VSP"
+			"DNBT_Module_Type_AXL",
+			"DNBT_Module_Type_AXH",
+			"DNBT_Module_Type_VSP"
 		};
 		requiredVersion=1.0;
 		requiredAddons[]={"A3_Modules_F"};
@@ -46,9 +46,9 @@ class CfgFactionClasses
 	{
 		displayName="DNBT Types";
 	};
-	class DNBT_Aux_Types_MODULES: NO_CATEGORY
+	class DNBT_Types_Aux_MODULES: NO_CATEGORY
 	{
-		displayName="DNBT Auxiliary Types";
+		displayName="DNBT Types Aux";
 	};
 };
 
@@ -474,7 +474,7 @@ class CfgVehicles
 	};
 
 	//===================================================================
-	//							AUX TYYPES
+	//							TYPES AUX
 	//===================================================================
 
 	// ==========================================
@@ -485,7 +485,7 @@ class CfgVehicles
 		scope=2;
 		displayName="LAND TRANSPORT";
 		author="DNBT";
-		category="DNBT_Aux_Types_MODULES";
+		category="DNBT_Types_Aux_MODULES";
 		function="DNBT_fnc_VarAssigner";
 		functionPriority=1; 
 		isGlobal=0;
@@ -534,7 +534,7 @@ class CfgVehicles
 		scope=2;
 		displayName="HELICOPTER";
 		author="DNBT";
-		category="DNBT_Aux_Types_MODULES";
+		category="DNBT_Types_Aux_MODULES";
 		function="DNBT_fnc_VarAssigner";
 		functionPriority=1; 
 		isGlobal=0;
@@ -635,7 +635,7 @@ class CfgVehicles
 		scope=2;
 		displayName="SUPPORT VEHICLE";
 		author="DNBT";
-		category="DNBT_Aux_Types_MODULES";
+		category="DNBT_Types_Aux_MODULES";
 		function="DNBT_fnc_VarAssigner";
 		functionPriority=1; 
 		isGlobal=0;
@@ -656,7 +656,7 @@ class CfgVehicles
 
 		class ModuleDescription: ModuleDescription
 		{
-			description="Support vehicle to repair/rearm other vehicles in the field.<br/><br/>Stamps the 'VAA' type tag variable onto all synchronized groups.";
+			description="Support vehicle to repair/rearm other vehicles in the field.<br/><br/>Stamps the 'VSP' type tag variable onto all synchronized groups.";
 			sync[]={};
 		};
 	};
