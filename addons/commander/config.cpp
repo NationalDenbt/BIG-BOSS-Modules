@@ -45,6 +45,7 @@ class CfgVehicles
         scope = 2; 
         displayName = "DNBT Commander 1";
         category = "DNBT_Commander_MODULES";
+        icon = "\commander\icon_commander1_ca.paa";
         function = "DNBT_fnc_initCommanderModule";
         functionPriority = 1; 
         isGlobal = 0; 
@@ -123,6 +124,7 @@ class CfgVehicles
         scope = 2; 
         displayName = "DNBT Commander 2";
         category = "DNBT_Commander_MODULES";
+        icon = "\commander\icon_commander2_ca.paa";
         function = "DNBT_fnc_initCommanderModule";
         functionPriority = 1; 
         isGlobal = 0; 

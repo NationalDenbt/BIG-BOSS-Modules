@@ -35,6 +35,14 @@ _logic setVariable ["DNBT_CommanderFlags", [
 private _side = call compile (_logic getVariable ["_side", "civilian"]);
 private _pos = getPosATL _logic;
 
+if (isNil "DNBT_Objective_GlobalSettings") then {
+    missionNamespace setVariable [
+        "DNBT_Objective_GlobalSettings",
+        [100, 5, 7, 4, 4, 4, 1, 2, 120, 5, "ALL"],
+        true
+    ];
+};
+
 private _globalSettings = missionNamespace getVariable ["DNBT_Objective_GlobalSettings", [100, 7, 9, 4, 6, 4, 2, 2, 60, 2, "ANY"]];
 private _radius = _globalSettings select 0;
 private _debug  = _globalSettings select 7;

@@ -13,7 +13,7 @@ class CfgFactionClasses
     class NO_CATEGORY;
     class DNBT_Commander_MODULES: NO_CATEGORY
     {
-        displayName = "DNBT Commander";
+        displayName = "DNBT Commanders";
         priority = 2;
         side = 7;
     };
@@ -41,6 +41,7 @@ class CfgVehicles
         scope = 2; 
         displayName = "DNBT Unload Position";
         category = "DNBT_Commander_MODULES";
+        icon = "\transportwaypoints\icon_unload_ca.paa";
         function = "DNBT_fnc_initUnloadModule";
         functionPriority = 2; 
         isGlobal = 0; 
@@ -54,7 +55,7 @@ class CfgVehicles
                 property = "DNBT_ModuleUnloadPosition_side";
                 control = "Combo";
                 displayName = "Owner Side";
-                description = "Which commander side handles troop drops at this spot";
+                tooltip = "Which commander side handles troop drops at this spot";
                 typeName = "STRING";
                 defaultValue = "'west'";
                 expression = "_this setVariable ['_side',_value];";
@@ -74,6 +75,7 @@ class CfgVehicles
         displayName = "DNBT Intermediate Waypoint";
         description = "Sync this module to a DNBT Unload Position module to create an intermediate route step.";
         category = "DNBT_Commander_MODULES";
+        icon = "\transportwaypoints\icon_intermediate_ca.paa";
         function = ""; 
         isGlobal = 0;
         isTriggerActivated = 0;

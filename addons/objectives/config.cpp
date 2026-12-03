@@ -75,6 +75,7 @@ class CfgVehicles
         scope = 2; 
         displayName = "DNBT Objective";
         category = "DNBT_Objective_MODULES";
+        icon="\objectives\icon_objective_ca.paa";
         function = "DNBT_fnc_initObjectiveModule";
         functionPriority = 2; 
         isGlobal = 0; 
@@ -88,7 +89,7 @@ class CfgVehicles
                 property = "DNBT_Objective_side";
                 control = "Combo";
                 displayName = "Objective Control";
-                description = "Set side to control objective at mission start";
+                tooltip = "Set side to control objective at mission start";
                 typeName = "STRING";
                 defaultValue = "'civilian'";
                 expression = "_this setVariable ['_side',_value];";
@@ -147,7 +148,7 @@ class CfgVehicles
                 control="Edit";
                 displayName="Capture Time (seconds)";
                 typeName="NUMBER";
-                defaultValue="60";
+                defaultValue="120";
                 expression="_this setVariable ['_CaptureTime', _value];";
             };
             class HoldTurns_Attribute
@@ -157,7 +158,7 @@ class CfgVehicles
                 displayName = "Hold Turns to Advance Frontline";
                 tooltip = "Consecutive turns an active objective must be held before deactivating and advancing to the next objective.";
                 typeName = "NUMBER";
-                defaultValue = "3";
+                defaultValue = "5";
                 expression = "_this setVariable ['_HoldTurns', _value];";
             };
             class ActivationMode_Attribute
@@ -167,12 +168,12 @@ class CfgVehicles
                 displayName = "Path Merge Requirement";
                 tooltip = "Controls whether ANY or ALL connected prerequisite objectives must be held before unlocking the next objective.";
                 typeName = "STRING";
-                defaultValue = "'ANY'";
+                defaultValue = "'ALL'";
                 expression = "_this setVariable ['_ActivationMode', _value];";
                 class values
                 {
-                    class any { name = "ANY Connected Objective (OR)"; value = "ANY"; default = 1; };
-                    class all { name = "ALL Connected Objectives (AND)"; value = "ALL"; };
+                    class any { name = "ANY Connected Objective (OR)"; value = "ANY"; };
+                    class all { name = "ALL Connected Objectives (AND)"; value = "ALL"; default = 1; };
                 };
             };
         };
@@ -198,7 +199,8 @@ class CfgVehicles
             {
                 property="DNBT_Objective_RadiusObjectivePoint";
                 control="Edit";
-                displayName="Radius of objective capture zone (metres)";
+                displayName="Radius of objective capture zone";
+                tooltip="Metres";
                 typeName="NUMBER";
                 defaultValue="100";
                 expression="_this setVariable ['_RadiusObjectivePoint', _value];";
@@ -207,25 +209,28 @@ class CfgVehicles
             {
                 property="DNBT_Objective_WidthObjectiveCentre";
                 control="Edit";
-                displayName="Width of objective centre zone (grid squares)";
+                displayName="Width of objective centre zone";
+                tooltip="Grid squares";
                 typeName="NUMBER";
-                defaultValue="7";
+                defaultValue="5";
                 expression="_this setVariable ['_WidthObjectiveCentre', _value];";
             };
             class WidthCentre_Attribute
             {
                 property="DNBT_Objective_WidthCentre";
                 control="Edit";
-                displayName="Width of centre staging zones (grid squares)";
+                displayName="Width of centre staging zones";
+                tooltip="Grid squares";
                 typeName="NUMBER";
-                defaultValue="9";
+                defaultValue="7";
                 expression="_this setVariable ['_WidthCentre', _value];";
             };
             class DepthCentre_Attribute
             {
                 property="DNBT_Objective_DepthCentre";
                 control="Edit";
-                displayName="Depth of centre staging zones (grid squares)";
+                displayName="Depth of centre staging zones";
+                tooltip="Grid squares";
                 typeName="NUMBER";
                 defaultValue="4";
                 expression="_this setVariable ['_DepthCentre', _value];";
@@ -234,16 +239,18 @@ class CfgVehicles
             {
                 property="DNBT_Objective_WidthFlank";
                 control="Edit";
-                displayName="Width of objective flank zones (grid squares)";
+                displayName="Width of objective flank zones";
+                tooltip="Grid squares";
                 typeName="NUMBER";
-                defaultValue="6";
+                defaultValue="4";
                 expression="_this setVariable ['_WidthFlank', _value];";
             };
             class DepthFlank_Attribute
             {
                 property="DNBT_Objective_DepthFlank";
                 control="Edit";
-                displayName="Depth of objective flank zones (grid squares)";
+                displayName="Depth of objective flank zones";
+                tooltip="Grid squares";
                 typeName="NUMBER";
                 defaultValue="4";
                 expression="_this setVariable ['_DepthFlank', _value];";
@@ -252,9 +259,10 @@ class CfgVehicles
             {
                 property="DNBT_Objective_OffsetFlank";
                 control="Edit";
-                displayName="Offset of objective flank zones (grid squares)";
+                displayName="Offset of objective flank zones";
+                tooltip="Grid squares";
                 typeName="NUMBER";
-                defaultValue="2";
+                defaultValue="1";
                 expression="_this setVariable ['_OffsetFlank', _value];";
             };
             class DebugMode_Attribute
@@ -262,16 +270,16 @@ class CfgVehicles
                 property = "DNBT_Objective_DebugMode";
                 control = "Combo";
                 displayName = "Debug Mode";
-                description = "Set debug mode for drawing objective markers";
+                tooltip = "Set debug mode for drawing objective markers";
                 typeName = "STRING";
                 defaultValue = "'2'";
                 expression = "_this setVariable ['_debug',_value];";
                 class values
                 {
                     class none { name = "None"; value = "0"; };
-                    class centre { name = "Centre point only"; value = "1"; };
-                    class outlines { name = "Centre point and zone outlines"; value = "2"; default = 1; };
-                    class terrain { name = "Terrain squares only"; value = "3"; };
+                    class centre { name = "Centre Point Only"; value = "1"; };
+                    class outlines { name = "Centre Point and Zones"; value = "2"; default = 1; };
+                    class terrain { name = "Terrain Squares Only"; value = "3"; };
                     class all { name = "All"; value = "4"; };
                 };
             };

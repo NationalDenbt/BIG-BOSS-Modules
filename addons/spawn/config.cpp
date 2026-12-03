@@ -34,7 +34,7 @@ class CfgVehicles
 	class DNBT_AssetCompiler_Module: Module_F
 	{
 		scope=2;
-		displayName="Asset Compiler";
+		displayName="DNBT Asset Compiler";
 		author="DNBT";
 		category="DNBT_Spawn_MODULES";
 		function="DNBT_fnc_AssetCompiler";
@@ -80,9 +80,10 @@ class CfgVehicles
 	class DNBT_SpawnForces_Module: Module_F
 	{
 		scope=2;
-		displayName="Spawn Forces";
+		displayName="DNBT Spawn Forces";
 		author="DNBT";
 		category="DNBT_Spawn_MODULES";
+		icon="\spawn\icon_spawn_ca.paa";
 		function="DNBT_fnc_reinf";
 		functionPriority=3;
 		isGlobal=0;
@@ -178,9 +179,10 @@ class CfgVehicles
 	class DNBT_RespawnForces_Module: Module_F
 	{
 		scope=2;
-		displayName="Repawn Forces";
+		displayName="DNBT Respawn Forces";
 		author="DNBT";
 		category="DNBT_Spawn_MODULES";
+		icon="\spawn\icon_spawn_ca.paa";
 		function="DNBT_fnc_reinf";
 		functionPriority=3;
 		isGlobal=0;
@@ -209,7 +211,7 @@ class CfgVehicles
 			{
 				property="DNBT_RespawnForces_Module_spawnAllPools";
 				control="Checkbox";
-				displayName="Spawn All Pool";
+				displayName="Spawn All Pools";
 				tooltip="If checked, include all synchronised pools, otherwise select at random";
 				typeName="NUMBER";
 				defaultValue="true";
@@ -297,9 +299,10 @@ class CfgVehicles
 	class DNBT_PlayerSpawnHandler: Module_F
 	{
 		scope=2;
-		displayName="Player Spawn Handler";
+		displayName="DNBT Player Spawn Handler";
 		author="DNBT";
 		category="DNBT_Spawn_MODULES";
+		icon="\spawn\icon_spawn_ca.paa";
 		function="DNBT_fnc_PlayerSpawnHandler";
 		functionPriority=3;
 		isGlobal=0;
@@ -367,9 +370,10 @@ class CfgVehicles
 	class DNBT_CriticalAssetSpawner_Module: Module_F
 	{
 		scope=2;
-		displayName="Critical Asset Spawner";
+		displayName="DNBT Critical Asset Spawner";
 		author="DNBT";
 		category="DNBT_Spawn_MODULES";
+		icon="\spawn\icon_spawn_ca.paa";
 		function="DNBT_fnc_CriticalAssetSpawner";
 		functionPriority=3;
 		isGlobal=0;

@@ -1,13 +1,13 @@
 private _logic = _this select 0;
 
-private _radius      = _logic getVariable ["_RadiusObjectivePoint", 100];
-private _widthObjCtr = _logic getVariable ["_WidthObjectiveCentre", 7];
-private _widthCtr    = _logic getVariable ["_WidthCentre", 9];
-private _depthCtr    = _logic getVariable ["_DepthCentre", 4];
-private _widthFlank  = _logic getVariable ["_WidthFlank", 6];
-private _depthFlank  = _logic getVariable ["_DepthFlank", 4];
-private _offsetFlank = _logic getVariable ["_OffsetFlank", 2];
-private _debugRaw    = _logic getVariable ["_debug", "2"];
+private _radius      = _logic getVariable "_RadiusObjectivePoint";
+private _widthObjCtr = _logic getVariable "_WidthObjectiveCentre";
+private _widthCtr    = _logic getVariable "_WidthCentre";
+private _depthCtr    = _logic getVariable "_DepthCentre";
+private _widthFlank  = _logic getVariable "_WidthFlank";
+private _depthFlank  = _logic getVariable "_DepthFlank";
+private _offsetFlank = _logic getVariable "_OffsetFlank";
+private _debugRaw    = _logic getVariable "_debug";
 
 if (_radius isEqualType "")      then { _radius = parseNumber _radius; };
 if (_widthObjCtr isEqualType "") then { _widthObjCtr = parseNumber _widthObjCtr; };
@@ -19,7 +19,7 @@ if (_offsetFlank isEqualType "") then { _offsetFlank = parseNumber _offsetFlank;
 
 private _debugMode = if (_debugRaw isEqualType "") then { call compile _debugRaw } else { _debugRaw };
 
-private _globalSettingsBlock = +(missionNamespace getVariable ["DNBT_Objective_GlobalSettings", [100, 7, 9, 4, 6, 4, 2, 2, 60, 3, "ANY"]]);
+private _globalSettingsBlock = +(missionNamespace getVariable ["DNBT_Objective_GlobalSettings", [100, 5, 7, 4, 4, 4, 1, 2, 120, 5, "ALL"]]);
 
 _globalSettingsBlock set [0, _radius];
 _globalSettingsBlock set [1, _widthObjCtr];

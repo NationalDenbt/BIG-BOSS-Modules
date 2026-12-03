@@ -73,6 +73,7 @@ class CfgVehicles
 		displayName="INFANTRY: Generic Infantry";
 		author="DNBT";
 		category="DNBT_Types_MODULES";
+		icon = "\types\icon_type_ca.paa";
 		function="DNBT_fnc_VarAssigner";
 		functionPriority=1; 
 		isGlobal=0;
@@ -107,6 +108,7 @@ class CfgVehicles
 		displayName="INFANTRY: AT Infantry";
 		author="DNBT";
 		category="DNBT_Types_MODULES";
+		icon = "\types\icon_type_ca.paa";
 		function="DNBT_fnc_VarAssigner";
 		functionPriority=1; 
 		isGlobal=0;
@@ -142,6 +144,7 @@ class CfgVehicles
 		displayName="INFANTRY: AA Infantry";
 		author="DNBT";
 		category="DNBT_Types_MODULES";
+		icon = "\types\icon_type_ca.paa";
 		function="DNBT_fnc_VarAssigner";
 		functionPriority=1; 
 		isGlobal=0;
@@ -176,6 +179,7 @@ class CfgVehicles
 		displayName="INFANTRY: Recon Infantry";
 		author="DNBT";
 		category="DNBT_Types_MODULES";
+		icon = "\types\icon_type_ca.paa";
 		function="DNBT_fnc_VarAssigner";
 		functionPriority=1; 
 		isGlobal=0;
@@ -210,6 +214,7 @@ class CfgVehicles
 		displayName="INFANTRY: Assault Infantry";
 		author="DNBT";
 		category="DNBT_Types_MODULES";
+		icon = "\types\icon_type_ca.paa";
 		function="DNBT_fnc_VarAssigner";
 		functionPriority=1; 
 		isGlobal=0;
@@ -244,6 +249,7 @@ class CfgVehicles
 		displayName="TRANSPORT: Light Vehicle";
 		author="DNBT";
 		category="DNBT_Types_MODULES";
+		icon = "\types\icon_type_ca.paa";
 		function="DNBT_fnc_VarAssigner";
 		functionPriority=1; 
 		isGlobal=0;
@@ -278,6 +284,7 @@ class CfgVehicles
 		displayName="TRANSPORT: APC";
 		author="DNBT";
 		category="DNBT_Types_MODULES";
+		icon = "\types\icon_type_ca.paa";
 		function="DNBT_fnc_VarAssigner";
 		functionPriority=1; 
 		isGlobal=0;
@@ -312,6 +319,7 @@ class CfgVehicles
 		displayName="TRANSPORT: IFV";
 		author="DNBT";
 		category="DNBT_Types_MODULES";
+		icon = "\types\icon_type_ca.paa";
 		function="DNBT_fnc_VarAssigner";
 		functionPriority=1; 
 		isGlobal=0;
@@ -346,6 +354,7 @@ class CfgVehicles
 		displayName="VEHICLE: Tank";
 		author="DNBT";
 		category="DNBT_Types_MODULES";
+		icon = "\types\icon_type_ca.paa";
 		function="DNBT_fnc_VarAssigner";
 		functionPriority=1; 
 		isGlobal=0;
@@ -380,6 +389,7 @@ class CfgVehicles
 		displayName="VEHICLE: AT";
 		author="DNBT";
 		category="DNBT_Types_MODULES";
+		icon = "\types\icon_type_ca.paa";
 		function="DNBT_fnc_VarAssigner";
 		functionPriority=1; 
 		isGlobal=0;
@@ -414,6 +424,7 @@ class CfgVehicles
 		displayName="VEHICLE: Recon";
 		author="DNBT";
 		category="DNBT_Types_MODULES";
+		icon = "\types\icon_type_ca.paa";
 		function="DNBT_fnc_VarAssigner";
 		functionPriority=1; 
 		isGlobal=0;
@@ -448,6 +459,7 @@ class CfgVehicles
 		displayName="VEHICLE: AA";
 		author="DNBT";
 		category="DNBT_Types_MODULES";
+		icon = "\types\icon_type_ca.paa";
 		function="DNBT_fnc_VarAssigner";
 		functionPriority=1; 
 		isGlobal=0;
@@ -486,6 +498,7 @@ class CfgVehicles
 		displayName="LAND TRANSPORT";
 		author="DNBT";
 		category="DNBT_Types_Aux_MODULES";
+		icon = "\types\icon_type_ca.paa";
 		function="DNBT_fnc_VarAssigner";
 		functionPriority=1; 
 		isGlobal=0;
@@ -513,8 +526,8 @@ class CfgVehicles
 				expression="_this setVariable ['_allowTransport', _value];";
 				class values
 				{
-					class transport { name="TRANSPORT"; value="1"; default=1; };
-					class transportspecial { name="TRANSPORT SPECIAL"; value="2"; };
+					class transport { name="Transport"; value="1"; default=1; };
+					class transportspecial { name="Transport Special"; value="2"; };
 				};
 			};
 		};
@@ -535,6 +548,7 @@ class CfgVehicles
 		displayName="HELICOPTER";
 		author="DNBT";
 		category="DNBT_Types_Aux_MODULES";
+		icon = "\types\icon_type_ca.paa";
 		function="DNBT_fnc_VarAssigner";
 		functionPriority=1; 
 		isGlobal=0;
@@ -562,9 +576,9 @@ class CfgVehicles
 				expression="_this setVariable ['_allowTransport', _value];";
 				class values
 				{
-					class none { name="NONE"; value="0"; };
-					class transport { name="TRANSPORT"; value="1"; default=1; };
-					class transportspecial { name="TRANSPORT SPECIAL"; value="2"; };
+					class none { name="None"; value="0"; };
+					class transport { name="Transport"; value="1"; default=1; };
+					class transportspecial { name="Transport Special"; value="2"; };
 				};
 			};
 
@@ -573,8 +587,7 @@ class CfgVehicles
 				property = "DNBT_Module_Aux_Type_AXH_HeliSize";
 				control = "Combo";
 				displayName = "Helicopter Size";
-				description = "Used to scale necessary clear area for landing tasks";
-				tooltip = "Small: 10m, Medium: 15m, Large: 20m (radius)";
+				tooltip = "Minimum landing zone radius (10m, 15m, 20m)";
 				typeName = "STRING";
 				defaultValue = "'10'";
 				expression = "_this setVariable ['_heliSize',_value];";
@@ -617,7 +630,7 @@ class CfgVehicles
 				typeName="NUMBER";
 				defaultValue="false";
 				expression="_this setVariable ['_allowRecon', _value];";
-			}
+			};
 		};
 
 		class ModuleDescription: ModuleDescription
@@ -636,6 +649,7 @@ class CfgVehicles
 		displayName="SUPPORT VEHICLE";
 		author="DNBT";
 		category="DNBT_Types_Aux_MODULES";
+		icon = "\types\icon_type_ca.paa";
 		function="DNBT_fnc_VarAssigner";
 		functionPriority=1; 
 		isGlobal=0;
