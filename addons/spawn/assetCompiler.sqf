@@ -93,8 +93,9 @@ private _numGroups = _logic getVariable ["_numGroups", 1];
                 
                 private _pylons = getPylonMagazines _pVeh;
                 private _playerRole = assignedVehicleRole _x;
+                private _vehCustom = [_pVeh] call BIS_fnc_getVehicleCustomization;
                 
-                _PlayerVehicleData pushBack [typeOf _pVeh, _pylons, _playerRole];
+                _PlayerVehicleData pushBack [typeOf _pVeh, _pylons, _playerRole, _vehCustom];
             };
         } else {
             if ((vehicle _x) == _x) then {
@@ -129,11 +130,12 @@ private _numGroups = _logic getVariable ["_numGroups", 1];
             } forEach (crew _x);
 
             _pylons = getPylonMagazines _x;
+            private _vehCustom = [_x] call BIS_fnc_getVehicleCustomization;
 
             _civFact pushBackUnique (faction _x);
             _civVeh pushBack (typeOf _x);
 
-            _GUnits pushBack [(typeOf _x), _crewGear, _crewClasses, _pylons];
+            _GUnits pushBack [(typeOf _x), _crewGear, _crewClasses, _pylons, _vehCustom];
         };
     } forEach _Vehicles;
 
@@ -168,7 +170,8 @@ private _numGroups = _logic getVariable ["_numGroups", 1];
 } forEach _SyncedGroups;
 
 {
-    _pylons = getPylonMagazines _x;
+    private _pylons = getPylonMagazines _x;
+    private _vehCustom = [_x] call BIS_fnc_getVehicleCustomization;
 
     _civFact pushBackUnique (faction _x);
     _civVeh pushBack (typeOf _x);
@@ -181,9 +184,9 @@ private _numGroups = _logic getVariable ["_numGroups", 1];
         private _allowAT    = _x getVariable ["DNBT_AllowAT", false];
         private _allowRecon = _x getVariable ["DNBT_AllowRecon", false];
         
-        [[[(typeOf _x), [], [], _pylons]], _checkType, _heliSize, _allowCAS, _allowAT, _allowRecon]
+        [[[(typeOf _x), [], [], _pylons, _vehCustom]], _checkType, _heliSize, _allowCAS, _allowAT, _allowRecon]
     } else {
-        [[[(typeOf _x), [], [], _pylons]], _checkType]
+        [[[(typeOf _x), [], [], _pylons, _vehCustom]], _checkType]
     };
     
     _MainPool pushBack _emptyComp;

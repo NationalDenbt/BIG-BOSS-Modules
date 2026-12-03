@@ -189,13 +189,14 @@ player addEventHandler ["HandleDamage", {
                 player addRating (abs _rating); 
             };
 
-            // --- C. PLAYER & VEHICLE RESTORATION / TELEPORT ---
+           // --- C. PLAYER & VEHICLE RESTORATION / TELEPORT ---
             private _newVeh = objNull;
             if !(_playerVehData isEqualTo []) then {
                 private _vehInfo    = _playerVehData select 0;
                 private _vehClass   = _vehInfo select 0;
                 private _pylons     = _vehInfo select 1;
                 private _playerRole = _vehInfo select 2;
+                private _vehCustom  = if (count _vehInfo > 3) then { _vehInfo select 3 } else { [] };
 
                 // Eject and cleanup current vehicle if player is inside one
                 if ((vehicle player) != player) then {
@@ -207,6 +208,9 @@ player addEventHandler ["HandleDamage", {
                 // Respawn vehicle at module position
                 _newVeh = createVehicle [_vehClass, _modulePos, [], 0, "CAN_COLLIDE"];
                 _newVeh setDir _moduleDir;
+
+                // Restore 3den Garage textures and customizations
+                [_newVeh, _vehCustom] call DNBT_fnc_applyVehicleCustomization;
 
                 // Restore pylons
                 {

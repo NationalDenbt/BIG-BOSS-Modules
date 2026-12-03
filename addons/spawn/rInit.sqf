@@ -1,3 +1,14 @@
+DNBT_fnc_applyVehicleCustomization = {
+    params ["_veh", ["_vehCustom", []]];
+    if (isNull _veh || { _vehCustom isEqualTo [] } || { _vehCustom isEqualTo [[], []] }) exitWith {};
+
+    _vehCustom params [["_texSources", []], ["_animSources", []]];
+    private _texArg  = if (_texSources isEqualTo []) then { true } else { _texSources };
+    private _animArg = if (_animSources isEqualTo []) then { true } else { _animSources };
+
+    [_veh, _texArg, _animArg, true] call BIS_fnc_initVehicle;
+};
+
 SpawnRGroup = {
     // Expects _Pool to be exactly ONE group signature structure array
     params ["_SpawnPos", "_SpawnRadius", "_side", "_Pool", "_maxSpot", "_ExtraArgs"];
@@ -55,6 +66,10 @@ SpawnRGroup = {
                 private _crewUnits = _vharr select 1;
                 
                 { [_x] joinSilent _grp; } forEach _crewUnits;
+
+                if (count _x > 4) then {
+                    [_vehObj, _x select 4] call DNBT_fnc_applyVehicleCustomization;
+                };
                 
                 if (!((_x select 3) isEqualTo [])) then {
                     { _vehObj setPylonLoadOut [(_forEachIndex + 1), _x]; } forEach (_x select 3);

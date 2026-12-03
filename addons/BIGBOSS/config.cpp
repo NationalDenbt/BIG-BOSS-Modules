@@ -73,6 +73,17 @@ class CfgVehicles
                 expression = "_this setVariable ['_exhaustThreshold', _value];";
             };
 
+            class UnloadDebug_Attribute
+            {
+                property = "DNBT_ModuleBIGBOSS_unloadDebug";
+                control = "Checkbox";
+                displayName = "Show Unload Point Markers";
+                tooltip = "Display debug markers for all unload positions and intermediate routes";
+                typeName = "NUMBER";
+                defaultValue = "false";
+                expression = "_this setVariable ['_unloadDebug', _value];";
+            };
+
             class MapDebug_Attribute
             {
                 property = "DNBT_ModuleBIGBOSS_mapDebug";

@@ -51,56 +51,64 @@ missionNamespace setVariable ["DNBT_DynamicUnloadPoints", _currentPoints, true];
 
 // ==================== VISUAL DEBUG MARKER GENERATION ====================
 
-private _debugMode = 1;
+[_pos, _intermediatePoint, _linkedObjPos, _uid, _side] spawn {
+    params ["_pos", "_intermediatePoint", "_linkedObjPos", "_uid", "_side"];
 
-if (_debugMode > 0) then 
-{
-    private _sideColor = [_side, true] call BIS_fnc_sideColor;
-
-    // 1. Draw Connecting Line Marker from Unload Point to Synchronized Objective (if linked)
-    if (count _linkedObjPos > 0) then 
-    {
-        private _objMidPoint = [
-            ((_pos select 0) + (_linkedObjPos select 0)) / 2,
-            ((_pos select 1) + (_linkedObjPos select 1)) / 2,
-            0
-        ];
-
-        private _objDistance = _pos distance2D _linkedObjPos;
-        private _objDir = _pos getDir _linkedObjPos;
-
-        private _objLineMarker = createMarker [format ["mrk_aor_unload_objline_%1", _uid], _objMidPoint];
-        _objLineMarker setMarkerShape "RECTANGLE";
-        _objLineMarker setMarkerSize [5, _objDistance / 2];
-        _objLineMarker setMarkerDir _objDir;
-        _objLineMarker setMarkerColor _sideColor;
-        _objLineMarker setMarkerBrush "Solid";
-    }
-    else
-    {
-        // Fallback dot if unload point is not synced to any objective
-        private _dotMarker = createMarker [format ["mrk_aor_unload_dot_%1", _uid], _pos];
-        _dotMarker setMarkerType "mil_dot";
-        _dotMarker setMarkerColor _sideColor;
+    // Wait until BIG BOSS initializes and publishes DNBT_UnloadDebug
+    waitUntil {
+        sleep 0.1;
+        !isNil { missionNamespace getVariable "DNBT_UnloadDebug" }
     };
 
-    // 2. Draw Connecting Line Marker to Intermediate Point (if linked)
-    if (count _intermediatePoint > 0) then 
+    if (missionNamespace getVariable ["DNBT_UnloadDebug", false]) then 
     {
-        private _midPoint = [
-            ((_intermediatePoint select 0) + (_pos select 0)) / 2,
-            ((_intermediatePoint select 1) + (_pos select 1)) / 2,
-            0
-        ];
-        
-        private _distance = _intermediatePoint distance2D _pos;
-        private _dir = _intermediatePoint getDir _pos;
+        private _sideColor = [_side, true] call BIS_fnc_sideColor;
 
-        private _lineMarker = createMarker [format ["mrk_aor_unload_line_%1", _uid], _midPoint];
-        _lineMarker setMarkerShape "RECTANGLE";
-        _lineMarker setMarkerSize [5, _distance / 2];
-        _lineMarker setMarkerDir _dir;
-        _lineMarker setMarkerColor _sideColor;
-        _lineMarker setMarkerBrush "Solid";
+        // 1. Draw Connecting Line Marker from Unload Point to Synchronized Objective (if linked)
+        if (count _linkedObjPos > 0) then 
+        {
+            private _objMidPoint = [
+                ((_pos select 0) + (_linkedObjPos select 0)) / 2,
+                ((_pos select 1) + (_linkedObjPos select 1)) / 2,
+                0
+            ];
+
+            private _objDistance = _pos distance2D _linkedObjPos;
+            private _objDir = _pos getDir _linkedObjPos;
+
+            private _objLineMarker = createMarker [format ["mrk_aor_unload_objline_%1", _uid], _objMidPoint];
+            _objLineMarker setMarkerShape "RECTANGLE";
+            _objLineMarker setMarkerSize [5, _objDistance / 2];
+            _objLineMarker setMarkerDir _objDir;
+            _objLineMarker setMarkerColor _sideColor;
+            _objLineMarker setMarkerBrush "Solid";
+        }
+        else
+        {
+            // Fallback dot if unload point is not synced to any objective
+            private _dotMarker = createMarker [format ["mrk_aor_unload_dot_%1", _uid], _pos];
+            _dotMarker setMarkerType "mil_dot";
+            _dotMarker setMarkerColor _sideColor;
+        };
+
+        // 2. Draw Connecting Line Marker to Intermediate Point (if linked)
+        if (count _intermediatePoint > 0) then 
+        {
+            private _midPoint = [
+                ((_intermediatePoint select 0) + (_pos select 0)) / 2,
+                ((_intermediatePoint select 1) + (_pos select 1)) / 2,
+                0
+            ];
+            
+            private _distance = _intermediatePoint distance2D _pos;
+            private _dir = _intermediatePoint getDir _pos;
+
+            private _lineMarker = createMarker [format ["mrk_aor_unload_line_%1", _uid], _midPoint];
+            _lineMarker setMarkerShape "RECTANGLE";
+            _lineMarker setMarkerSize [5, _distance / 2];
+            _lineMarker setMarkerDir _dir;
+            _lineMarker setMarkerColor _sideColor;
+            _lineMarker setMarkerBrush "Solid";
+        };
     };
 };

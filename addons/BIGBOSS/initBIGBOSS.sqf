@@ -17,9 +17,12 @@ missionNamespace setVariable ["DNBT_AOR_Running", true, true];
 // Parse module attributes with safe defaults
 private _mapDebug = call compile (_logic getVariable "_mapDebug");
 private _hudMode = call compile (_logic getVariable "_hudMode");
+private _unloadDebug      = _logic getVariable "_unloadDebug";
 private _turnTime         = (_logic getVariable "_turnTime") max 5;
 private _idleRedeploy     = (_logic getVariable "_idleRedeploy") max 0;
 private _exhaustThreshold = ((_logic getVariable "_exhaustThreshold") max 0) min 1;
+
+missionNamespace setVariable ["DNBT_UnloadDebug", _unloadDebug, true];
 
 private _settings = [
     _mapDebug,
