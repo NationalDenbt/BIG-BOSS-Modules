@@ -9,6 +9,7 @@ private _hudMode          = _moduleSettings select 1;
 private _turnTime         = _moduleSettings select 2;
 private _idleRedeploy     = _moduleSettings select 3;
 private _exhaustThreshold = _moduleSettings select 4;
+private _startupDelay     = _moduleSettings select 5;
 
 private _turnNumber = 0;
 
@@ -19,7 +20,7 @@ private _turnNumber = 0;
 
 
 //startup delay to ensure variables are filled
-sleep 1;
+sleep _startupDelay;
 
 //get commander sides from commander settings module
 if (isNil "DNBT_CommanderInfo") then 

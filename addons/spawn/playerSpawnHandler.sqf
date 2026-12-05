@@ -22,11 +22,8 @@ private _SpawnRadius = _logic getVariable ["_SpawnRadius", 10];
 private _ExtraArgs   = _logic getVariable ["_ExtraArgs", ""];
 private _maxSpot     = _logic getVariable ["_maxSpot", true];
 
-// Wait until compiler attaches synchronized data
-waitUntil { 
-    sleep 0.5; 
-    !isNil { _logic getVariable "DNBT_OtherGroupsPool" } 
-};
+// Wait until compiler attaches all synchronized data
+[_logic, 15] call DNBT_fnc_waitForCompilers;
 
 private _playerLoadout    = _logic getVariable ["DNBT_PlayerLoadout", []];
 private _playerVehData   = _logic getVariable ["DNBT_PlayerVehicleData", []];

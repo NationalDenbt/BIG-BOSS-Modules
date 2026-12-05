@@ -40,6 +40,17 @@ class CfgVehicles
 
         class Attributes
         {
+            class StartupDelay_Attribute
+            {
+                property = "DNBT_ModuleBIGBOSS_startupDelay";
+                control = "Edit";
+                displayName = "Startup Delay";
+                tooltip = "Seconds to wait at mission start before BIG BOSS initializes";
+                typeName = "NUMBER";
+                defaultValue = "1";
+                expression = "_this setVariable ['_startupDelay', _value];";
+            };
+            
             class TurnTime_Attribute
             {
                 property = "DNBT_ModuleBIGBOSS_turnTime";

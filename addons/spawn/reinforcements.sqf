@@ -1,8 +1,10 @@
 private _logic = _this select 0;
+private _activated = _this param [2, true];
 
-if (!isServer) exitWith {};
+if (!isServer || !_activated) exitWith {};
 
-private _side = call compile (_logic getVariable "_side");
+private _sideVar = _logic getVariable ["_side", "west"];
+private _side = if (_sideVar isEqualType "") then { call compile _sideVar } else { _sideVar };
 private _rStrgt = _logic getVariable ["_rStrgt", 1];
 private _SpawnPos = [getPos _logic];
 private _SpawnRadius = _logic getVariable ["_SpawnRadius", 300];
@@ -89,30 +91,31 @@ private _fn_processSpawns = {
 // ========================================================================
 if (_threshold < 0) exitWith 
 {
-    if (_syncedObjectives isEqualTo []) then 
-    {
-        // Not synchronized to any objective: defer briefly so Pool Compiler modules populate _CompilerPools first
-        [_logic, _spawnAllPoolsMode, _SpawnPos, _SpawnRadius, _side, _maxSpot, _ExtraArgs, _rStrgt, _fn_spawnPoolGroups, _fn_processSpawns] spawn {
-            params ["_logic", "_spawnAllPoolsMode", "_SpawnPos", "_SpawnRadius", "_side", "_maxSpot", "_ExtraArgs", "_rStrgt", "_fn_spawnPoolGroups", "_fn_processSpawns"];
-            sleep 0.1;
+    [_logic, _syncedObjectives, _spawnAllPoolsMode, _SpawnPos, _SpawnRadius, _side, _maxSpot, _ExtraArgs, _rStrgt, _fn_spawnPoolGroups, _fn_processSpawns] spawn {
+        params ["_logic", "_syncedObjectives", "_spawnAllPoolsMode", "_SpawnPos", "_SpawnRadius", "_side", "_maxSpot", "_ExtraArgs", "_rStrgt", "_fn_spawnPoolGroups", "_fn_processSpawns"];
+
+        [_logic] call DNBT_fnc_waitForCompilers;
+
+        if (_syncedObjectives isEqualTo []) then 
+        {
             private _compilerPools = _logic getVariable ["_CompilerPools", []];
             [_compilerPools, _spawnAllPoolsMode, _SpawnPos, _SpawnRadius, _side, _maxSpot, _ExtraArgs, _rStrgt, _fn_spawnPoolGroups] call _fn_processSpawns;
-        };
-    } 
-    else 
-    {
-        // Synchronized to objective(s): register event callback on each objective
-        private _spawnArgs = [_spawnAllPoolsMode, _SpawnPos, _SpawnRadius, _side, _maxSpot, _ExtraArgs, _rStrgt, _fn_spawnPoolGroups];
-
+        } 
+        else 
         {
-            private _objLogic = _x;
-            private _handlers = _objLogic getVariable ["DNBT_ObjSpawnHandlers", []];
-            _handlers pushBack [_logic, _side, _fn_processSpawns, _spawnArgs, false];
-            _objLogic setVariable ["DNBT_ObjSpawnHandlers", _handlers];
+            // Synchronized to objective(s): register event callback on each objective
+            private _spawnArgs = [_spawnAllPoolsMode, _SpawnPos, _SpawnRadius, _side, _maxSpot, _ExtraArgs, _rStrgt, _fn_spawnPoolGroups];
 
-            // Fire immediately if this objective already initialized active & held by _side
-            [_objLogic] call DNBT_fnc_triggerObjectiveSpawns;
-        } forEach _syncedObjectives;
+            {
+                private _objLogic = _x;
+                private _handlers = _objLogic getVariable ["DNBT_ObjSpawnHandlers", []];
+                _handlers pushBack [_logic, _side, _fn_processSpawns, _spawnArgs, false];
+                _objLogic setVariable ["DNBT_ObjSpawnHandlers", _handlers];
+
+                // Fire immediately if this objective already initialized active & held by _side
+                [_objLogic] call DNBT_fnc_triggerObjectiveSpawns;
+            } forEach _syncedObjectives;
+        };
     };
 };
 
@@ -121,6 +124,8 @@ if (_threshold < 0) exitWith
 // ========================================================================
 [_logic, _side, _threshold, _customBasePower, _spawnAllPoolsMode, _SpawnPos, _SpawnRadius, _maxSpot, _ExtraArgs, _rStrgt, _fn_spawnPoolGroups, _fn_processSpawns] spawn {
     params ["_logic", "_side", "_threshold", "_customBasePower", "_spawnAllPoolsMode", "_SpawnPos", "_SpawnRadius", "_maxSpot", "_ExtraArgs", "_rStrgt", "_fn_spawnPoolGroups", "_fn_processSpawns"];
+
+    [_logic] call DNBT_fnc_waitForCompilers;
 
     private _thresholdPower = 0;
     private _sideIndex = -1;
@@ -170,8 +175,8 @@ if (_threshold < 0) exitWith
                     private _compilerPools = _logic getVariable ["_CompilerPools", []];
                     [_compilerPools, _spawnAllPoolsMode, _SpawnPos, _SpawnRadius, _side, _maxSpot, _ExtraArgs, _rStrgt, _fn_spawnPoolGroups] call _fn_processSpawns;
 
-                    // Wait one full AOR turn (120s) so newly spawned forces register in DNBT_SideCurrentPower before re-checking
-                    sleep 120;
+                    // Wait one full AOR turn (or default 120s) so newly spawned forces register in DNBT_SideCurrentPower before re-checking
+                    sleep (missionNamespace getVariable ["DNBT_TurnTime", 120]);
                 };
             };
         };

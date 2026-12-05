@@ -1,4 +1,7 @@
 private _logic = _this select 0;
+private _activated = _this param [2, true];
+
+if (!isServer || !_activated) exitWith {};
 
 private _SyncedAssets = [];
 private _PoolModules = [];
@@ -44,8 +47,8 @@ private _numGroups = _logic getVariable ["_numGroups", 1];
 } forEach _SyncedCompilers;
 
 // Wait until mission start so 3den Garage init lines and DLC vehicle init EHs have executed
-[_SyncedAssets, _PoolModules, _PlayerSpawnModules, _isRandomPool, _numGroups] spawn {
-    params ["_SyncedAssets", "_PoolModules", "_PlayerSpawnModules", "_isRandomPool", "_numGroups"];
+[_logic, _SyncedAssets, _PoolModules, _PlayerSpawnModules, _isRandomPool, _numGroups] spawn {
+    params ["_logic", "_SyncedAssets", "_PoolModules", "_PlayerSpawnModules", "_isRandomPool", "_numGroups"];
 
     waitUntil { time > 0 };
     sleep 0.02;
@@ -209,6 +212,10 @@ private _numGroups = _logic getVariable ["_numGroups", 1];
         _existingPools pushBack [_MainPool, _isRandomPool, _numGroups];
         _x setVariable ["_CompilerPools", _existingPools];
         _x setVariable ["_Pool", str _MainPool];
+
+        private _completedCompilers = _x getVariable ["_CompletedCompilers", []];
+        _completedCompilers pushBackUnique _logic;
+        _x setVariable ["_CompletedCompilers", _completedCompilers];
     } forEach _PoolModules;
 
     {
@@ -218,5 +225,13 @@ private _numGroups = _logic getVariable ["_numGroups", 1];
         _x setVariable ["DNBT_OtherGroupsPool", _OtherGroupsPool];
         _x setVariable ["DNBT_PlayerIsLeader", _playerIsLeader];
         _x setVariable ["_PlayerHandlerData", [_PlayerLoadout, _PlayerVehicleData, _PlayerGroupPool, _OtherGroupsPool, _playerIsLeader]];
+
+        private _completedCompilers = _x getVariable ["_CompletedCompilers", []];
+        _completedCompilers pushBackUnique _logic;
+        _x setVariable ["_CompletedCompilers", _completedCompilers];
     } forEach _PlayerSpawnModules;
+
+    private _allCompleted = missionNamespace getVariable ["DNBT_AllCompletedCompilers", []];
+    _allCompleted pushBackUnique _logic;
+    missionNamespace setVariable ["DNBT_AllCompletedCompilers", _allCompleted, true];
 };

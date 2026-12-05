@@ -1,3 +1,39 @@
+DNBT_fnc_waitForCompilers = {
+    params ["_moduleLogic", ["_timeout", 30]];
+
+    // Discover all upstream DNBT_AssetCompiler_Module objects (including chained compilers)
+    private _expectedCompilers = [];
+    private _toVisit = [_moduleLogic];
+    private _visited = [_moduleLogic];
+
+    while { !(_toVisit isEqualTo []) } do {
+        private _curr = _toVisit deleteAt 0;
+        {
+            if !(_x in _visited) then {
+                _visited pushBack _x;
+                if (typeOf _x == "DNBT_AssetCompiler_Module") then {
+                    // Only wait at mission start for compilers not gated by an Eden trigger
+                    private _hasTrigger = ((synchronizedObjects _x) findIf { _x isKindOf "EmptyDetector" }) != -1;
+                    if (!_hasTrigger) then {
+                        _expectedCompilers pushBackUnique _x;
+                    };
+                    _toVisit pushBack _x;
+                };
+            };
+        } forEach (synchronizedObjects _curr);
+    };
+
+    if (_expectedCompilers isEqualTo []) exitWith {
+        sleep 0.1;
+    };
+
+    private _deadline = time + _timeout;
+    waitUntil {
+        private _done = _moduleLogic getVariable ["_CompletedCompilers", []];
+        ({ !(_x in _done) } count _expectedCompilers == 0) || { time > _deadline }
+    };
+};
+
 SpawnRGroup = {
     // Expects _Pool to be exactly ONE group signature structure array
     params ["_SpawnPos", "_SpawnRadius", "_side", "_Pool", "_maxSpot", "_ExtraArgs"];
@@ -176,11 +212,13 @@ DNBT_fnc_triggerObjectiveSpawns = {
                     _x set [4, false];
                 };
             } else {
-                // Objective is active: fire synchronously once if unlocked and held by _targetSide
+                // Objective is active: fire synchronously once if unlocked, held by _targetSide, and pools are ready
                 if (!_fired && { _ctrlSide == _targetSide }) then {
-                    _x set [4, true];
                     private _pools = _spawnLogic getVariable ["_CompilerPools", []];
-                    ([_pools] + _spawnArgs) call _spawnCode;
+                    if !(_pools isEqualTo []) then {
+                        _x set [4, true];
+                        ([_pools] + _spawnArgs) call _spawnCode;
+                    };
                 };
             };
         };

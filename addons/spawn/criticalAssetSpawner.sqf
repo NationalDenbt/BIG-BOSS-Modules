@@ -16,18 +16,10 @@ private _SpawnRadius = _logic getVariable ["_SpawnRadius", 100];
 private _maxSpot     = _logic getVariable ["_maxSpot", true];
 private _ExtraArgs   = _logic getVariable ["_ExtraArgs", ""];
 
-// Wait until compiler pools are attached with timeout protection
-private _timeout = time + 15;
-waitUntil { 
-    sleep 0.5; 
-    !isNil { _logic getVariable "_CompilerPools" } || { time > _timeout }
-};
+// Wait until all synchronized compiler pools are attached
+[_logic, 15] call DNBT_fnc_waitForCompilers;
 
 private _compilerPools = _logic getVariable ["_CompilerPools", []];
-
-if (_compilerPools isEqualTo []) exitWith {
-    diag_log "DNBT Critical Asset Spawner Error: No compiler pools found! Ensure the module is synchronized with an Asset Compiler.";
-};
 
 // Flatten all compiled pools into a single master list of group templates
 private _allAvailableGroups = [];
