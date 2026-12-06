@@ -177,7 +177,7 @@ player addEventHandler ["HandleDamage", {
                 [_SpawnPos, _SpawnRadius, _side, _x, _maxSpot, _ExtraArgs] call SpawnRGroup;
             } forEach _otherGroupsPool;
 
-            private _playerGrp = group player;
+            //private _playerGrp = group player;
 
             // Reset player reputation
             private _rating = rating player;
@@ -203,8 +203,14 @@ player addEventHandler ["HandleDamage", {
                 };
 
                 // Respawn vehicle at module position
-                _newVeh = createVehicle [_vehClass, _modulePos, [], 0, "CAN_COLLIDE"];
+                private _safeVehPos = [_modulePos, _SpawnRadius, _vehClass] call DNBT_fnc_findClearVehiclePos; 
+                _newVeh = createVehicle [_vehClass, _safeVehPos, [], 0];
                 _newVeh setDir _moduleDir;
+
+                private _heliData = _vehInfo param [4, []];
+                if !(_heliData isEqualTo []) then {
+                    _newVeh setVariable ["DNBT_HeliData", _heliData, true];
+                };
 
                 [_newVeh, _vehCustom select 0, _vehCustom select 1] call BIS_fnc_initVehicle;
 
@@ -256,7 +262,7 @@ player addEventHandler ["HandleDamage", {
             };
 
             // 2. Spawn fresh group at base using SpawnRGroup (or create empty group if player was solo)
-            private _newGrp = if (!(_playerGroupPool isEqualTo []) && { !((_playerGroupPool select 0) isEqualTo []) }) then {
+            private _newGrp = if !(_playerGroupPool isEqualTo []) then {
                 [_SpawnPos, _SpawnRadius, _side, _playerGroupPool, _maxSpot, _ExtraArgs] call SpawnRGroup
             } else {
                 createGroup _side
@@ -290,6 +296,12 @@ player addEventHandler ["HandleDamage", {
                 // Update starting size for the new group
                 private _newGroupSize = count (units _newGrp);
                 _newGrp setVariable ["DNBT_startingSize", _newGroupSize, true];
+
+                // add heli rtb data if applicable
+                private _rtbHeli = _newGrp getVariable ["DNBT_RTBHeli", []];
+                if !(_rtbHeli isEqualTo []) then {
+                    _newVeh setVariable ["DNBT_RTBHeli", _rtbHeli, true];
+                };
 
                 // Attach Killed EH to the new group's units
                 {

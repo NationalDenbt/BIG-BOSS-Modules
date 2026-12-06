@@ -589,7 +589,7 @@ class CfgVehicles
 				displayName = "Helicopter Size";
 				tooltip = "Minimum landing zone radius (10m, 15m, 20m)";
 				typeName = "STRING";
-				defaultValue = "'10'";
+				defaultValue = "'15'";
 				expression = "_this setVariable ['_heliSize',_value];";
 				class values
 				{

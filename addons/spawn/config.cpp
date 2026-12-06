@@ -8,7 +8,8 @@ class CfgPatches
 			"DNBT_AssetCompiler_Module",
 			"DNBT_SpawnForces_Module",
 			"DNBT_RespawnForces_Module",
-			"DNBT_PlayerSpawnHandler"
+			"DNBT_PlayerSpawnHandler",
+			"DNBT_CriticalAssetSpawner_Module"
 		};
 		requiredVersion=1.0;
 		requiredAddons[]={"A3_Modules_F"};
@@ -146,15 +147,6 @@ class CfgVehicles
 				defaultValue="true";
 				expression="_this setVariable ['_maxSpot', _value];";
 			};
-			class PlayerRange_Attribute
-			{
-				property="DNBT_SpawnForces_Module_playerRange";
-				control="Edit";
-				displayName="Player Disable Range";
-				typeName="NUMBER";
-				defaultValue="0";
-				expression="_this setVariable ['_playerRange', _value];";
-			};
 			class ExtraArgs_Attribute
 			{
 				property="DNBT_SpawnForces_Module_ExtraArgs";
@@ -265,15 +257,6 @@ class CfgVehicles
 				typeName="NUMBER";
 				defaultValue="-1";
 				expression="_this setVariable ['_customBasePower', _value];";
-			};
-			class PlayerRange_Attribute
-			{
-				property="DNBT_RespawnForces_Module_playerRange";
-				control="Edit";
-				displayName="Player Disable Range";
-				typeName="NUMBER";
-				defaultValue="0";
-				expression="_this setVariable ['_playerRange', _value];";
 			};
 			class ExtraArgs_Attribute
 			{

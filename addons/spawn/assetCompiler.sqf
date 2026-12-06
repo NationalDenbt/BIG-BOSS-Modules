@@ -56,9 +56,6 @@ private _numGroups = _logic getVariable ["_numGroups", 1];
     private _MainPool = [];
     private _SyncedGroups = [];
     private _SyncedEmpties = [];
-    private _civVeh = [];
-    private _civMen = [];
-    private _civFact = [];
 
     // Player spawn handler specific data
     private _PlayerLoadout = [];
@@ -89,6 +86,9 @@ private _numGroups = _logic getVariable ["_numGroups", 1];
         private _grpType = "Default";
         {
             private _checkType = _x getVariable ["DNBT_GroupType", ""];
+            if (_checkType == "" && { vehicle _x != _x }) then {
+                _checkType = (vehicle _x) getVariable ["DNBT_GroupType", ""];
+            };
             if (_checkType != "") exitWith { _grpType = _checkType; };
         } forEach (units _currentGrp);
 
@@ -110,8 +110,6 @@ private _numGroups = _logic getVariable ["_numGroups", 1];
                 };
             } else {
                 if ((vehicle _x) == _x) then {
-                    _civMen pushBack (typeOf _x); 
-                    _civFact pushBackUnique (faction _x); 
                     _GUnits pushBack [(typeOf _x), getUnitLoadout _x];
                 } else {
                     _Vehicles pushBackUnique (vehicle _x);
@@ -143,18 +141,44 @@ private _numGroups = _logic getVariable ["_numGroups", 1];
                 _pylons = getPylonMagazines _x;
                 private _vehCustom = [_x] call BIS_fnc_getVehicleCustomization;
 
-                _civFact pushBackUnique (faction _x);
-                _civVeh pushBack (typeOf _x);
-
                 _GUnits pushBack [(typeOf _x), _crewGear, _crewClasses, _pylons, _vehCustom];
             };
         } forEach _Vehicles;
 
         if (_containsPlayer) then 
         {
-            // Tag as "PLAYER" so AOR.sqf (getInputForces) never absorbs the player's squad as an AI group
-            _PlayerGroupPool = [_GUnits, "PLAYER"];
-            _PlayerGroupType = "PLAYER";
+            if (_grpType in ["TPH", "STH"] && { count _PlayerVehicles > 0 }) then 
+            {
+                private _pVeh = _PlayerVehicles select 0;
+                private _heliData = _pVeh getVariable ["DNBT_HeliData", []];
+
+                // Preserve TPH/STH tag and heli metadata for BIGBOSS and respawns
+                _PlayerGroupPool = [_GUnits, _grpType];
+                if !(_heliData isEqualTo []) then {
+                    _PlayerGroupPool append _heliData;
+                };
+
+                // Save _heliData into _PlayerVehicleData so respawned helicopters retain it
+                if !(_PlayerVehicleData isEqualTo []) then {
+                    (_PlayerVehicleData select 0) set [4, _heliData];
+                };
+
+                // Initialize mission-start heli variables for the editor-placed aircraft
+                private _rtbPos = [getPosATL _pVeh select 0, getPosATL _pVeh select 1, 0];
+                private _rtbPad = "Land_HelipadEmpty_F" createVehicle _rtbPos;
+
+                _currentGrp setVariable ["DNBT_GroupType", _grpType, true];
+                _currentGrp setVariable ["DNBT_RTBHeli", [_rtbPos, _rtbPad], true];
+                _currentGrp setVariable ["DNBT_HeliData", _heliData, true];
+                _currentGrp setVariable ["DNBT_AssetAvailable", true, true];
+
+                _pVeh setVariable ["DNBT_RTBHeli", [_rtbPos, _rtbPad], true];
+                _pVeh setVariable ["DNBT_HeliData", _heliData, true];
+            }
+            else
+            {
+                _PlayerGroupPool = [_GUnits, "PLAYER"];
+            };
         } 
         else
         {
@@ -183,9 +207,6 @@ private _numGroups = _logic getVariable ["_numGroups", 1];
     {
         private _pylons = getPylonMagazines _x;
         private _vehCustom = [_x] call BIS_fnc_getVehicleCustomization;
-
-        _civFact pushBackUnique (faction _x);
-        _civVeh pushBack (typeOf _x);
         
         private _checkType = _x getVariable ["DNBT_GroupType", "Default"];
         
@@ -211,7 +232,7 @@ private _numGroups = _logic getVariable ["_numGroups", 1];
         private _existingPools = _x getVariable ["_CompilerPools", []];
         _existingPools pushBack [_MainPool, _isRandomPool, _numGroups];
         _x setVariable ["_CompilerPools", _existingPools];
-        _x setVariable ["_Pool", str _MainPool];
+        //_x setVariable ["_Pool", str _MainPool];
 
         private _completedCompilers = _x getVariable ["_CompletedCompilers", []];
         _completedCompilers pushBackUnique _logic;
@@ -230,8 +251,4 @@ private _numGroups = _logic getVariable ["_numGroups", 1];
         _completedCompilers pushBackUnique _logic;
         _x setVariable ["_CompletedCompilers", _completedCompilers];
     } forEach _PlayerSpawnModules;
-
-    private _allCompleted = missionNamespace getVariable ["DNBT_AllCompletedCompilers", []];
-    _allCompleted pushBackUnique _logic;
-    missionNamespace setVariable ["DNBT_AllCompletedCompilers", _allCompleted, true];
 };

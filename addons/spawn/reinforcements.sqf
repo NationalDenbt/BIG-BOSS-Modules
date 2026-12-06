@@ -136,7 +136,6 @@ if (_threshold < 0) exitWith
     sleep 1;
     private _allBasePower = missionNamespace getVariable ["DNBT_SideBasePower", []];
 
-    diag_log format ["DNBT_SideBasePower: %1", _allBasePower];
     _sideIndex = _allBasePower findIf { 
         private _pSide = _x select 0;
         (_pSide == _side) || { (str _pSide) == (str _side) }
@@ -162,8 +161,6 @@ if (_threshold < 0) exitWith
             sleep 30;
 
             private _sideCurrentPowerArray = missionNamespace getVariable ["DNBT_SideCurrentPower", []];
-            
-            diag_log format ["DNBT_SideCurrentPower: %1", _sideCurrentPowerArray];
 
             if (count _sideCurrentPowerArray > _sideIndex) then {
                 private _currentSideData = _sideCurrentPowerArray select _sideIndex;
